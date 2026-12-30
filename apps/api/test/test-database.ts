@@ -6,6 +6,16 @@ import { refuseOnLive, reset } from '../db/seed.ts';
 const envFile = path.join(import.meta.dirname, '../../../.env');
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 
+export function readDatabaseUrl() {
+  const { DATABASE_URL } = process.env;
+  if (!DATABASE_URL) {
+    throw new Error(
+      'Missing environment variable: DATABASE_URL. See .env.example.',
+    );
+  }
+  return DATABASE_URL;
+}
+
 /**
  * Gives a test fresh sample data inside a transaction, and never commits it.
  * So the tests can use the dev database without changing what is in it.
@@ -13,14 +23,8 @@ if (existsSync(envFile)) process.loadEnvFile(envFile);
 export async function withSampleData(
   work: (client: pg.Client) => Promise<void>,
 ) {
-  const { DATABASE_URL } = process.env;
-  if (!DATABASE_URL) {
-    throw new Error(
-      'Missing environment variable: DATABASE_URL. See .env.example.',
-    );
-  }
   const client = new pg.Client({
-    connectionString: DATABASE_URL,
+    connectionString: readDatabaseUrl(),
     connectionTimeoutMillis: 10_000,
   });
   try {
