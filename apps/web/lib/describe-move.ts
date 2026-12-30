@@ -1,4 +1,4 @@
-import { stageName, type Lot } from '@track-your-lot/shared';
+import type { Lot } from '@track-your-lot/shared';
 
 export const countPieces = (count: number) =>
   `${count.toLocaleString('en-IN')} ${count === 1 ? 'piece' : 'pieces'}`;
@@ -9,7 +9,8 @@ export const countPieces = (count: number) =>
  * the number again, because a browser can be changed by anyone.
  */
 export function describeMove(
-  { currentPieces, currentStage }: Pick<Lot, 'currentPieces' | 'currentStage'>,
+  { currentPieces }: Pick<Lot, 'currentPieces'>,
+  stageName: string,
   typed: string,
 ) {
   const piecesOut = Number(typed);
@@ -24,7 +25,6 @@ export function describeMove(
   }
 
   const missing = currentPieces - piecesOut;
-  const stage = stageName(currentStage);
   if (missing === 0) {
     return {
       allowed: true,
@@ -39,7 +39,7 @@ export function describeMove(
     piecesOut,
     message:
       piecesOut === 0
-        ? `Nothing leaves. This marks all ${countPieces(missing)} short in ${stage}.`
-        : `This marks ${countPieces(missing)} short in ${stage}.`,
+        ? `Nothing leaves. This marks all ${countPieces(missing)} short in ${stageName}.`
+        : `This marks ${countPieces(missing)} short in ${stageName}.`,
   };
 }

@@ -17,6 +17,7 @@ export function useMoveLot(factoryId: string, lotId: string) {
         (board) =>
           board && {
             ...board,
+            stages: moved.stages,
             lots: board.lots.map((lot) => (lot.id === moved.id ? moved : lot)),
           },
       );
