@@ -213,11 +213,14 @@ test('the sidebar shrinks to its icons and stays small', async ({ page }) => {
   await page.goto('/factories/1');
   await page.getByRole('button', { name: 'Shrink the sidebar' }).click();
   const width = async () =>
-    (await page.getByRole('navigation', { name: 'Lots' }).boundingBox())!.width;
+    (await page.getByRole('navigation', { name: 'Main' }).boundingBox())!.width;
   await expect.poll(width).toBe(70);
   await page.reload();
   // The words are gone, but the buttons still have their names.
-  await page.getByRole('button', { name: 'Nila Kids' }).click();
+  await page
+    .getByRole('navigation')
+    .getByRole('button', { name: 'Nila Kids' })
+    .click();
   await expect(page.getByText('3 lots:')).toBeVisible();
   expect(await width()).toBe(70);
 

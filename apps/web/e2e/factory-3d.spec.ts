@@ -87,7 +87,14 @@ test('a click on a cart opens its lot', async ({ page }) => {
   await expect(lot).toHaveCount(1);
   await expect(lot).toHaveAttribute('style', /translate/);
   const number = (await lot.getAttribute('aria-label'))!.split(',')[0]!;
-  const above = (await lot.boundingBox())!;
+  // Waits until the cart stands still. It rolls to the first place.
+  let above = (await lot.boundingBox())!;
+  await expect(async () => {
+    const before = above;
+    await page.waitForTimeout(200);
+    above = (await lot.boundingBox())!;
+    expect(above).toEqual(before);
+  }).toPass();
   // The cart is just below its label.
   await page.mouse.click(above.x + above.width / 2, above.y + above.height + 4);
   await expect(page.getByRole('heading', { name: number })).toBeVisible();

@@ -10,7 +10,8 @@ export default defineConfig({
   use: { baseURL },
   projects: [
     {
-      name: 'chromium',
+      name: 'floor',
+      testIgnore: /people-and-settings/,
       use: {
         ...devices['Desktop Chrome'],
         // The 3D tests need the graphics card, and on Windows that takes these flags.
@@ -21,6 +22,13 @@ export default defineConfig({
               : [],
         },
       },
+    },
+    {
+      // Changes the steps of a factory, so it waits until the other tests are done.
+      name: 'settings',
+      testMatch: /people-and-settings/,
+      dependencies: ['floor'],
+      use: devices['Desktop Chrome'],
     },
   ],
   // Serves the built site, so run "npm run build" first.
