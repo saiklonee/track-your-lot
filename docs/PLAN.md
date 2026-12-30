@@ -173,8 +173,8 @@ and why is it not in Git?
   Give the moves believable times in the days before today.
 - `npm run db:migrate`, `npm run db:seed` and `npm run db:reset`. A reset always gives the lots the same ids, so that
   links such as `/factories/1/lots/6/move` keep working.
-- Tests use their own database and never the `dev` one: a Neon `test` branch on my computer (`TEST_DATABASE_URL` in
-  `.env`), and a temporary Postgres inside GitHub Actions.
+- Tests use the same `dev` database. Each test works inside a transaction that is never saved, so the data in it does
+  not change. GitHub Actions uses a temporary Postgres.
 
 **I write this:** the SQL query that lists the lots of one factory which are short, with the stage where the
 pieces went missing.
