@@ -8,7 +8,8 @@ test('a reset gives the whole sample, with the same ids every time', async () =>
     await reset(client);
     const { rows } = await client.query(
       `select (select count(*)::int from factories) as factories,
-              (select count(*)::int from supervisors) as supervisors,
+              (select count(*)::int from people) as people,
+              (select count(*)::int from stages) as stages,
               (select count(*)::int from lots) as lots,
               (select count(*)::int from moves) as moves,
               (select garment from lots where id = 6 and lot_number = '101') as lot_6`,
@@ -16,7 +17,8 @@ test('a reset gives the whole sample, with the same ids every time', async () =>
     expect(rows).toEqual([
       {
         factories: 2,
-        supervisors: 12,
+        people: 19,
+        stages: 12,
         lots: 20,
         moves: 46,
         lot_6: 'Denim shirt',
@@ -53,7 +55,7 @@ test("every lot's stage and pieces match its moves", async () => {
                 lag(to_stage) over in_order as previous_stage,
                 lead(id) over in_order is null as is_last
          from moves
-         window in_order as (partition by lot_id order by from_stage)
+         window in_order as (partition by lot_id order by id)
        )
        select lots.lot_number
        from lots left join steps on steps.lot_id = lots.id
