@@ -1,44 +1,97 @@
-import { cloth } from '../lib/looks';
+import { useId } from 'react';
+import { garmentKind, garments } from '../lib/garments';
+import {
+  buyerBrands,
+  cloth,
+  drawBrand,
+  factoryBrand,
+  type Brand,
+} from '../lib/looks';
+import { Icon } from './icon';
 
-/** The lot's own fabric. People know a lot by its cloth before they read its number. */
-export function ClothTile({
+/** The garment of a lot, cut from its own fabric. */
+export function GarmentTile({
+  garment,
   fabric,
   className,
 }: {
+  garment: string;
   fabric: string;
   className: string;
 }) {
+  const { outline, lines } = garments[garmentKind(garment)];
+  const id = useId();
   return (
     <span
       aria-hidden="true"
-      className={`cloth shrink-0 ${className}`}
-      style={{ background: cloth[fabric] }}
-    />
+      className={`garment-tile relative block shrink-0 ${className}`}
+    >
+      <span
+        className="absolute inset-[6%]"
+        style={{ background: cloth[fabric], clipPath: `url(#${id})` }}
+      />
+      <svg viewBox="0 0 48 48" className="absolute inset-[6%] size-[88%]">
+        {/* The size of the cloth counts as 1, so the drawing is made 48 times smaller. */}
+        <clipPath id={id} clipPathUnits="objectBoundingBox">
+          <path d={outline} transform="scale(0.0208333)" />
+        </clipPath>
+        <g
+          fill="none"
+          stroke="#101514"
+          strokeOpacity=".6"
+          strokeWidth="1.3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d={outline} />
+          <path d={lines} />
+        </g>
+      </svg>
+    </span>
   );
 }
 
-/** A ring that fills up from cutting (empty) to dispatch (full). */
-export function StageRing({ step }: { step: number }) {
+function BrandTile({ brand, className }: { brand: Brand; className: string }) {
   return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
+    <span
       aria-hidden="true"
-      className="text-accent"
+      className={`grid shrink-0 place-items-center ${className}`}
+      style={{ background: brand.background }}
     >
-      <circle cx="8" cy="8" r="6.6" strokeWidth="1.6" />
-      <circle
-        cx="8"
-        cy="8"
-        r="2.1"
-        strokeWidth="4.2"
-        strokeDasharray={`${(step / 5) * 13.2} 13.2`}
-        transform="rotate(-90 8 8)"
+      <svg
+        viewBox="0 0 24 24"
+        className="size-[70%]"
+        // Safe: the shapes are fixed text from our own file.
+        dangerouslySetInnerHTML={{ __html: drawBrand(brand) }}
       />
-    </svg>
+    </span>
+  );
+}
+
+export function FactoryLogo({
+  factoryId,
+  className,
+}: {
+  factoryId: number;
+  className: string;
+}) {
+  return <BrandTile brand={factoryBrand(factoryId)} className={className} />;
+}
+
+/** The logo of a buyer. A buyer without one gets a tag. */
+export function BuyerLogo({
+  buyer,
+  className,
+}: {
+  buyer: string;
+  className: string;
+}) {
+  const brand = buyerBrands[buyer];
+  if (brand) return <BrandTile brand={brand} className={className} />;
+  return (
+    <span className={`grid shrink-0 place-items-center ${className}`}>
+      <Icon name="tagging" size={14} />
+    </span>
   );
 }
 
