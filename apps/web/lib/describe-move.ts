@@ -17,7 +17,7 @@ export function describeMove(
   if (!/^\d+$/.test(typed.trim()) || piecesOut > currentPieces) {
     return {
       allowed: false,
-      warn: true,
+      warn: false,
       piecesOut: 0,
       message: `Enter a whole number from 0 to ${currentPieces}.`,
     };

@@ -32,6 +32,8 @@ export function FactorySwitcher({
       className="relative"
       onKeyDown={(event) => {
         if (event.key !== 'Escape' || !open) return;
+        // Tells the lot panel that this Escape was not for it.
+        event.preventDefault();
         setOpen(false);
         button.current?.focus();
       }}

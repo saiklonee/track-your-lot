@@ -2,11 +2,13 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { countTotals, stageName, stages } from '@track-your-lot/shared';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { getBoard, getFactories } from '../lib/api';
 import { countPieces } from '../lib/describe-move';
 import { filterLots, tabs, type Tab } from '../lib/filter-lots';
 import { LotCard } from './lot-card';
+import { LotPanel } from './lot-panel';
 import { Loading, Problem } from './messages';
 import { Sidebar } from './sidebar';
 import { StageRing } from './tiles';
@@ -25,10 +27,28 @@ export function FactoryBoard({ factoryId }: { factoryId: string }) {
   const [tab, setTab] = useState<Tab>('All lots');
   const [search, setSearch] = useState('');
 
+  const [chosenId, setChosenId] = useState<number>();
+  const router = useRouter();
+
   const lots = board.data?.lots ?? [];
+  const chosen = lots.find((lot) => lot.id === chosenId);
   const showing = filterLots(lots, { buyer, tab, search });
   // Counted from the cards that are showing, so the two always match.
   const totals = countTotals(showing);
+
+  const choose = (lotId: number) => {
+    // A phone has no room for a panel, so it opens the supervisor's screen.
+    if (window.matchMedia('(max-width: 639px)').matches) {
+      router.push(`/factories/${factoryId}/lots/${lotId}/move`);
+    } else {
+      setChosenId(lotId);
+    }
+  };
+
+  const closePanel = () => {
+    setChosenId(undefined);
+    document.getElementById(`lot-${chosenId}`)?.focus();
+  };
 
   return (
     <div className="flex min-h-dvh flex-col p-2 lg:flex-row">
@@ -111,8 +131,8 @@ export function FactoryBoard({ factoryId }: { factoryId: string }) {
                         <LotCard
                           key={lot.id}
                           lot={lot}
-                          chosen={false}
-                          onChoose={() => {}}
+                          chosen={lot.id === chosenId}
+                          onChoose={() => choose(lot.id)}
                         />
                       ))}
                       {inStage.length === 0 && (
@@ -130,6 +150,16 @@ export function FactoryBoard({ factoryId }: { factoryId: string }) {
               })}
             </div>
           </div>
+        )}
+
+        {board.data && chosen && (
+          <LotPanel
+            key={chosen.id}
+            factoryId={factoryId}
+            lot={chosen}
+            supervisor={board.data.supervisors[0]?.name}
+            onClose={closePanel}
+          />
         )}
       </main>
     </div>
