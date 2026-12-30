@@ -40,7 +40,7 @@ export function ThemeSwitch() {
       <GlideGroup
         label="Theme"
         pillClassName="rounded-[9px]"
-        className="outlined flex gap-0.5 rounded-xl small:flex-col bg-col p-[3px]"
+        className="outlined flex gap-0.5 rounded-xl small:flex-col small:rounded-[14px] small:p-1 bg-col p-[3px]"
       >
         {choices.map(({ theme, label, icon }) => (
           <button
@@ -50,7 +50,7 @@ export function ThemeSwitch() {
             data-tip={label}
             aria-pressed={current === theme}
             onClick={() => pageTheme.set(theme)}
-            className={`touch tip relative grid h-8 w-[38px] place-items-center rounded-[9px] ${current === theme ? '' : 'quiet'}`}
+            className={`touch tip relative grid h-8 w-[38px] place-items-center rounded-[9px] small:size-10 small:rounded-[10px] ${current === theme ? '' : 'quiet'}`}
           >
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
               {icon}

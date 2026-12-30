@@ -1,178 +1,128 @@
 'use client';
 
-import type { FactorySummary, Lot } from '@track-your-lot/shared';
-import { buyerLooks } from '../lib/looks';
+import { useQuery } from '@tanstack/react-query';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { startTransition, useOptimistic, type Ref } from 'react';
+import { getFactories } from '../lib/api';
 import { sidebar } from '../lib/page-setting';
+import { useBoard } from '../lib/use-board';
+import { Face } from './face';
 import { FactorySwitcher } from './factory-switcher';
 import { GlideGroup } from './glide-group';
 import { Icon } from './icon';
 import { ResetButton } from './reset-button';
-import { BuyersSkeleton, FactorySkeleton } from './skeletons';
+import { FactorySkeleton, OwnerSkeleton } from './skeletons';
 import { ThemeSwitch } from './theme-switch';
 import { Logo } from './tiles';
 
-/** The logo of a buyer. The first row, for all buyers, has an icon of people. */
-function BuyerMark({ buyer }: { buyer: string }) {
-  const look = buyerLooks[buyer];
-  return (
-    <span
-      aria-hidden="true"
-      className="grid size-6 shrink-0 place-items-center rounded-[7px] text-white"
-      style={{ background: look?.logo ?? '#5d6966' }}
-    >
-      <Icon name={look?.icon ?? 'people'} size={14} />
-    </span>
-  );
-}
+const pages = [
+  { name: 'Floor', path: '', icon: 'columns' },
+  { name: 'People', path: '/people', icon: 'people' },
+  { name: 'Settings', path: '/settings', icon: 'settings' },
+] as const;
 
 export function Sidebar({
-  loading,
-  factories,
-  factory,
-  lots,
-  buyer,
-  onBuyer,
-  search,
-  onSearch,
-  onTour,
+  factoryId,
+  topRef,
+  middleRef,
 }: {
-  loading: boolean;
-  factories: FactorySummary[];
-  factory: FactorySummary | undefined;
-  lots: Lot[];
-  buyer: string;
-  onBuyer: (buyer: string) => void;
-  search: string;
-  onSearch: (search: string) => void;
-  onTour: () => void;
+  factoryId: string;
+  /** Places where a page can put something of its own. See InSidebar. */
+  topRef: Ref<HTMLDivElement>;
+  middleRef: Ref<HTMLDivElement>;
 }) {
-  // The empty name stands for all buyers.
+  const factories = useQuery({
+    queryKey: ['factories'],
+    queryFn: getFactories,
+  });
+  const factory = factories.data?.find((f) => String(f.id) === factoryId);
+  const owner = useBoard(factoryId).data?.people.find(
+    (person) => person.role === 'owner',
+  );
   const isSmall = sidebar.use() === 'small';
-  const buyers = ['', ...new Set(lots.map((lot) => lot.buyer).sort())];
+  const base = `/factories/${factoryId}`;
+
+  // The slider goes at once, and does not wait until the next page is ready.
+  const path = usePathname().slice(base.length);
+  const [page, setPage] = useOptimistic(
+    pages.findLast((item) => path.startsWith(item.path))!.name,
+  );
+  const router = useRouter();
 
   return (
     <nav
-      aria-label="Lots"
-      className="flex shrink-0 flex-col gap-[18px] px-2.5 pt-3.5 pb-3 lg:w-[250px] lg:pr-4 lg:transition-[width] lg:duration-200 motion-reduce:transition-none small:w-[70px] small:pr-3"
+      aria-label="Main"
+      className="flex shrink-0 flex-col gap-4 px-2.5 lg:gap-3 pt-3.5 pb-3 lg:w-[250px] lg:pr-4 lg:transition-[width] lg:duration-200 motion-reduce:transition-none small:w-[70px] small:pr-3"
     >
-      <div className="flex items-center gap-1 small:flex-col small:gap-2">
+      <div className="flex items-center gap-1 small:flex-col small:gap-1">
         <Logo />
         <span className="flex-1 small:hidden" />
-        <button
-          type="button"
-          id="tour-button"
-          onClick={onTour}
-          aria-label="Tour"
-          data-tip="Take a short tour"
-          className="quiet touch tip relative grid size-8 place-items-center rounded-[9px] text-muted"
-        >
-          <Icon name="compass" size={18} />
-        </button>
+        <div ref={topRef} className="contents" />
         <button
           type="button"
           onClick={() => sidebar.set(isSmall ? 'full' : 'small')}
           aria-label={isSmall ? 'Open the sidebar' : 'Shrink the sidebar'}
           data-tip={isSmall ? 'Open the sidebar' : 'Shrink the sidebar'}
-          className="quiet tip relative grid size-8 place-items-center rounded-[9px] text-muted max-lg:hidden"
+          className="quiet tip relative grid size-8 place-items-center small:size-10 rounded-[9px] text-muted max-lg:hidden"
         >
           <Icon name="sidebar" size={18} />
         </button>
       </div>
-      {loading && <FactorySkeleton />}
-      {!loading && factory && (
-        <FactorySwitcher factories={factories} current={factory} />
+      {factories.isPending && <FactorySkeleton />}
+      {factory && (
+        <FactorySwitcher factories={factories.data ?? []} current={factory} />
       )}
 
-      <label
-        data-tip="Find a lot"
-        className="raised touch tip tip-small group relative cursor-text flex h-10 items-center gap-2.5 rounded-[11px] px-3 small:justify-center small:px-0"
+      <GlideGroup
+        label="Pages"
+        pillClassName="rounded-[10px]"
+        className="outlined flex shrink-0 gap-0.5 rounded-[14px] bg-col p-1 small:flex-col"
       >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          aria-hidden="true"
-          // The box has no outline. The icon turns blue instead.
-          className="text-muted transition-colors group-focus-within:text-accent"
-        >
-          <circle cx="7" cy="7" r="4.75" />
-          <path d="M10.6 10.6 14 14" />
-        </svg>
-        <input
-          type="search"
-          aria-label="Find a lot"
-          placeholder="Find a lot"
-          value={search}
-          onChange={(event) => onSearch(event.target.value)}
-          // Nobody can read what they type in a small sidebar.
-          onFocus={() => isSmall && sidebar.set('full')}
-          className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted max-lg:text-base small:sr-only"
-        />
-      </label>
-
-      <div>
-        <h2 className="px-2.5 pb-2 text-[13px] text-muted small:sr-only">
-          Buyers
-        </h2>
-        {/* On a phone the buyers are one row that scrolls sideways. */}
-        {loading ? (
-          <BuyersSkeleton />
-        ) : (
-          <GlideGroup
-            label="Buyers"
-            pillClassName="rounded-[11px]"
-            className="flex gap-[3px] max-lg:-mx-1 max-lg:overflow-x-auto max-lg:p-1 lg:flex-col"
+        {pages.map(({ name, path, icon }) => (
+          <Link
+            key={name}
+            href={base + path}
+            // Fetched before the click, so that the page is there at once.
+            prefetch
+            onNavigate={(event) => {
+              event.preventDefault();
+              startTransition(() => {
+                setPage(name);
+                router.push(base + path);
+              });
+            }}
+            aria-current={page === name ? 'page' : undefined}
+            data-tip={name}
+            className={`touch tip relative flex h-9 flex-1 items-center justify-center gap-2 rounded-[10px] text-[13px] transition-colors small:size-10 small:flex-none ${page === name ? 'font-semibold text-accent' : 'quiet text-muted'}`}
           >
-            {buyers.map((name) => {
-              const chosen = buyer === name;
-              const count = lots.filter(
-                (l) => !name || l.buyer === name,
-              ).length;
-              return (
-                <button
-                  key={name}
-                  type="button"
-                  aria-pressed={chosen}
-                  onClick={() => onBuyer(name)}
-                  data-tip={name || 'All buyers'}
-                  className={`touch tip tip-small relative flex h-10 shrink-0 items-center gap-[11px] rounded-[11px] px-[11px] small:justify-center small:px-0 ${chosen ? 'font-semibold' : 'quiet text-muted'}`}
-                >
-                  <BuyerMark buyer={name} />
-                  <span className="flex-1 whitespace-nowrap small:sr-only">
-                    {name || 'All buyers'}
-                  </span>
-                  <span className="font-normal text-muted small:sr-only">
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </GlideGroup>
-        )}
-      </div>
+            <Icon name={icon} size={18} />
+            {/* A phone shows the words, because it has no tooltips. */}
+            <span className="lg:sr-only">{name}</span>
+          </Link>
+        ))}
+      </GlideGroup>
 
-      <div className="mt-auto flex gap-3 max-lg:items-center max-lg:justify-between lg:flex-col">
+      <div ref={middleRef} className="contents" />
+
+      <div className="mt-auto flex shrink-0 gap-3 max-lg:items-center max-lg:justify-between lg:flex-col lg:gap-1.5">
         <ResetButton />
         <ThemeSwitch />
-        {factory && (
-          <div className="flex items-center gap-[11px] rounded-[14px] bg-col p-2.5 max-lg:hidden small:justify-center small:bg-transparent small:p-0">
-            <span
-              aria-hidden="true"
-              className="grid size-9 place-items-center rounded-full bg-linear-to-b from-[#f0b468] to-[#c9743a] font-bold text-[#2c1503]"
-            >
-              {factory.ownerName[0]}
-            </span>
-            <span className="whitespace-nowrap small:sr-only">
-              <span className="block font-semibold">{factory.ownerName}</span>
-              <span className="block text-[13px] text-muted">
-                Factory owner, sample
+        {(!factory || !owner) && <OwnerSkeleton />}
+        {factory && owner && (
+          <Link
+            href={`${base}/people/${owner.id}`}
+            data-tip={`${factory.ownerName}, owner`}
+            className="tip tip-small raised lift relative flex items-center gap-2.5 rounded-[14px] p-2 max-lg:hidden small:justify-center small:rounded-full small:p-1"
+          >
+            <Face face={factory.ownerFace} size={40} />
+            <span className="min-w-0 leading-[1.3] small:sr-only">
+              <span className="block truncate font-semibold">
+                {factory.ownerName}
               </span>
+              <span className="block text-[13px] text-muted">Owner</span>
             </span>
-          </div>
+          </Link>
         )}
       </div>
     </nav>

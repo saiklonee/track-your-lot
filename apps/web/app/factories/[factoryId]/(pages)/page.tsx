@@ -1,4 +1,4 @@
-import { FactoryBoard } from '../../../components/factory-board';
+import { FactoryBoard } from '../../../../components/factory-board';
 
 export default async function Page({
   params,

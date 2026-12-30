@@ -3,19 +3,7 @@
 import type { FactorySummary } from '@track-your-lot/shared';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import { factoryTile } from '../lib/looks';
-
-function FactoryTile({ factory }: { factory: FactorySummary }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="cloth grid size-[34px] shrink-0 place-items-center rounded-[9px] font-bold text-white"
-      style={{ background: factoryTile(factory.id) }}
-    >
-      {factory.name[0]}
-    </span>
-  );
-}
+import { FactoryLogo } from './tiles';
 
 export function FactorySwitcher({
   factories,
@@ -51,9 +39,9 @@ export function FactorySwitcher({
         data-tip={current.name}
         className="raised tip tip-small relative flex w-full items-center gap-[11px] rounded-[13px] px-[11px] py-[9px] small:justify-center small:p-1.5"
       >
-        <FactoryTile factory={current} />
-        <span className="min-w-0 flex-1 whitespace-nowrap small:sr-only">
-          <span className="block font-semibold">{current.name}</span>
+        <FactoryLogo factoryId={current.id} className="size-9 rounded-[10px]" />
+        <span className="min-w-0 flex-1 small:sr-only">
+          <span className="block truncate font-semibold">{current.name}</span>
           <span className="block text-[13px] text-muted">{current.city}</span>
         </span>
         <svg
@@ -88,7 +76,10 @@ export function FactorySwitcher({
               onClick={() => setOpen(false)}
               className="quiet flex items-center gap-[11px] rounded-[10px] p-2"
             >
-              <FactoryTile factory={factory} />
+              <FactoryLogo
+                factoryId={factory.id}
+                className="size-9 rounded-[10px]"
+              />
               <span className="min-w-0 flex-1">
                 <span className="block font-[550]">{factory.name}</span>
                 <span className="block text-[13px] text-muted">
