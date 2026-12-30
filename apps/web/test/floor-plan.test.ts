@@ -13,7 +13,7 @@ const makeStages = (count: number): Stage[] =>
     key: `step ${i}`,
     name: `step ${i}`,
     icon: 'cutting',
-    supervisor: { id: 1, name: 'Ramesh', role: 'supervisor', face: 'cap' },
+    supervisor: { id: 1, name: 'Ramesh', role: 'supervisor', face: 'crop' },
   }));
 
 // A factory can have from 2 to 10 steps.

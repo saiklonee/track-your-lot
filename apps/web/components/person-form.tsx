@@ -26,7 +26,7 @@ export function PersonForm({
   const [form, setForm] = useState<PersonRequest>({
     name: person?.name ?? '',
     role: person?.role ?? 'supervisor',
-    face: person?.face ?? 'cap',
+    face: person?.face ?? 'crop',
   });
   const path = person ? `/people/${person.id}` : '/people';
 

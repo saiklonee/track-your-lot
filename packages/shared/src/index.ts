@@ -1,18 +1,17 @@
 import { z } from 'zod';
 
-/** The pictures a person can have. "coffee" is a photo, the others are drawn. */
+/** The pictures a person can have, in apps/web/public/people. */
 export const faces = [
   'coffee',
-  'cap',
-  'scarf',
-  'beard',
-  'bob',
-  'glasses',
-  'braid',
-  'turban',
-  'curls',
-  'bun',
+  'fringe',
+  'crop',
+  'pink',
+  'blue',
+  'ginger',
+  'waves',
   'grey',
+  'stubble',
+  'shag',
 ] as const;
 
 /** What a person does. The demo has no logins, so a role is only a label. */

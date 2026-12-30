@@ -19,47 +19,47 @@
       {
         "name": "Kavya",
         "role": "manager",
-        "face": "bob"
+        "face": "fringe"
       },
       {
         "name": "Ramesh",
         "role": "supervisor",
-        "face": "cap"
+        "face": "crop"
       },
       {
         "name": "Farida",
         "role": "supervisor",
-        "face": "scarf"
+        "face": "ginger"
       },
       {
         "name": "Suresh",
         "role": "supervisor",
-        "face": "beard"
+        "face": "waves"
       },
       {
         "name": "Lata",
         "role": "supervisor",
-        "face": "bun"
+        "face": "blue"
       },
       {
         "name": "Imran",
         "role": "supervisor",
-        "face": "glasses"
+        "face": "stubble"
       },
       {
         "name": "Devi",
         "role": "supervisor",
-        "face": "braid"
+        "face": "shag"
       },
       {
         "name": "Arun",
         "role": "worker",
-        "face": "curls"
+        "face": "grey"
       },
       {
         "name": "Selvi",
         "role": "worker",
-        "face": "braid"
+        "face": "pink"
       }
     ],
     "lots": [
@@ -189,42 +189,42 @@
       {
         "name": "Neha",
         "role": "manager",
-        "face": "bun"
+        "face": "fringe"
       },
       {
         "name": "Gurdeep",
         "role": "supervisor",
-        "face": "turban"
+        "face": "stubble"
       },
       {
         "name": "Simran",
         "role": "supervisor",
-        "face": "bob"
+        "face": "ginger"
       },
       {
         "name": "Manoj",
         "role": "supervisor",
-        "face": "cap"
+        "face": "crop"
       },
       {
         "name": "Asha",
         "role": "supervisor",
-        "face": "glasses"
+        "face": "shag"
       },
       {
         "name": "Balwinder",
         "role": "supervisor",
-        "face": "beard"
+        "face": "waves"
       },
       {
         "name": "Ritu",
         "role": "supervisor",
-        "face": "curls"
+        "face": "blue"
       },
       {
         "name": "Kiran",
         "role": "worker",
-        "face": "scarf"
+        "face": "pink"
       }
     ],
     "lots": [

@@ -261,7 +261,7 @@ test('a step can get a new name and another supervisor', async () => {
 
 test('people can be added, changed and removed', async () => {
   const people = `${kitePath}/people`;
-  const send = { name: 'Tara', role: 'worker', face: 'bob' };
+  const send = { name: 'Tara', role: 'worker', face: 'fringe' };
   const added = await request(app).post(people).send(send);
   const tara = boardSchema.parse(added.body).people.at(-1)!;
   expect(tara).toMatchObject(send);

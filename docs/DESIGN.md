@@ -5,14 +5,14 @@ Read this before building any screen. The pictures and mock-ups are in `docs/ref
 If the guide and a mock-up differ, ask. If something is not covered, reuse a part that is already here instead of
 inventing a new style.
 
-| File | Shows |
-|---|---|
-| `1-board-dark.png` | The floor board, the main screen |
-| `2-lot-panel.png` | A lot open in the panel |
-| `3-lot-panel-typing.png` | The warning while typing a lower number |
-| `4-board-light.png` | The light theme |
-| `5-factory-menu.png` | The factory switcher open |
-| `6-phone.png` | The supervisor's phone screen |
+| File                       | Shows                                                                         |
+| -------------------------- | ----------------------------------------------------------------------------- |
+| `1-board-dark.png`         | The floor board, the main screen                                              |
+| `2-lot-panel.png`          | A lot open in the panel                                                       |
+| `3-lot-panel-typing.png`   | The warning while typing a lower number                                       |
+| `4-board-light.png`        | The light theme                                                               |
+| `5-factory-menu.png`       | The factory switcher open                                                     |
+| `6-phone.png`              | The supervisor's phone screen                                                 |
 | `board.html`, `phone.html` | The same screens, working. Open them in a browser to click around and measure |
 
 ## The feeling
@@ -29,19 +29,19 @@ they read its number.
 Define these once as CSS variables and use only the names. Dark is the default. The main colour is the blue of the
 logo, `#0e61db`. The pictures in `docs/reference/design/` are older and still show green.
 
-| Name | Dark | Light | Use |
-|---|---|---|---|
-| `--canvas` | `#0f1111` | `#e9ebea` | Page background, sidebar |
-| `--panel` | `#171919` | `#fafbfa` | The large rounded area with the board |
-| `--float` | `#1d2020` | `#ffffff` | Lot panel, menus |
-| `--well` | `#111313` | `#ffffff` | Text fields, the footer of a column |
-| `--col` | white at 4.5% | `rgb(16 28 25)` at 4.5% | Columns, the back of a tab group |
-| `--line` | white at 8.5% | `rgb(16 28 25)` at 11% | Thin borders |
-| `--ink` | `#f1f4f3` | `#151a19` | Main text |
-| `--muted` | `#a0aaa7` | `#56615e` | Second text |
-| `--accent` | `#8bb8ff` | `#0b55c4` | Selected, progress, focus |
-| `--short` | `#f7ab4a` | `#8f4700` | Missing pieces, and nothing else |
-| `--short-bg` | `#f7ab4a` at 13% | `#ffeccf` | Behind the text about missing pieces |
+| Name         | Dark             | Light                   | Use                                   |
+| ------------ | ---------------- | ----------------------- | ------------------------------------- |
+| `--canvas`   | `#0f1111`        | `#e9ebea`               | Page background, sidebar              |
+| `--panel`    | `#171919`        | `#fafbfa`               | The large rounded area with the board |
+| `--float`    | `#1d2020`        | `#ffffff`               | Lot panel, menus                      |
+| `--well`     | `#111313`        | `#ffffff`               | Text fields, the footer of a column   |
+| `--col`      | white at 4.5%    | `rgb(16 28 25)` at 4.5% | Columns, the back of a tab group      |
+| `--line`     | white at 8.5%    | `rgb(16 28 25)` at 11%  | Thin borders                          |
+| `--ink`      | `#f1f4f3`        | `#151a19`               | Main text                             |
+| `--muted`    | `#a0aaa7`        | `#56615e`               | Second text                           |
+| `--accent`   | `#8bb8ff`        | `#0b55c4`               | Selected, progress, focus             |
+| `--short`    | `#f7ab4a`        | `#8f4700`               | Missing pieces, and nothing else      |
+| `--short-bg` | `#f7ab4a` at 13% | `#ffeccf`               | Behind the text about missing pieces  |
 
 The orange must stay special. When someone sees it on the board, pieces are missing.
 A wrong entry in the form also uses it, because it is about the number of pieces.
@@ -53,33 +53,42 @@ Used for lot cards, the factory switcher, the search field, the chosen buyer, an
 ```css
 /* dark */
 background: linear-gradient(#303535, #262a2a);
-box-shadow: 0 0 0 1px rgb(0 0 0 / .6), inset 0 1px 0 rgb(255 255 255 / .12), 0 1px 2px rgb(0 0 0 / .5);
+box-shadow:
+  0 0 0 1px rgb(0 0 0 / 0.6),
+  inset 0 1px 0 rgb(255 255 255 / 0.12),
+  0 1px 2px rgb(0 0 0 / 0.5);
 
 /* light */
 background: linear-gradient(#ffffff, #f3f5f4);
-box-shadow: 0 0 0 1px rgb(16 28 25 / .12), inset 0 1px 0 #ffffff, 0 1px 2px rgb(16 28 25 / .12);
+box-shadow:
+  0 0 0 1px rgb(16 28 25 / 0.12),
+  inset 0 1px 0 #ffffff,
+  0 1px 2px rgb(16 28 25 / 0.12);
 ```
 
 The main button, the same in both themes. Use it once per screen, for the most important action:
 
 ```css
-background: linear-gradient(#1f6fe5, #0e61db);   /* hover: #0e61db to #0b4fb8 */
+background: linear-gradient(#1f6fe5, #0e61db); /* hover: #0e61db to #0b4fb8 */
 color: #ffffff;
-box-shadow: 0 0 0 1px #0a47a3, inset 0 1px 0 rgb(255 255 255 / .28), 0 1px 3px rgb(6 24 47 / .45);
+box-shadow:
+  0 0 0 1px #0a47a3,
+  inset 0 1px 0 rgb(255 255 255 / 0.28),
+  0 1px 3px rgb(6 24 47 / 0.45);
 ```
 
 ## Text
 
 Font: **Mona Sans** (Google Fonts, with the width axis). Fallback: `system-ui, sans-serif`.
 
-| Text | Size | Weight |
-|---|---|---|
-| Page title | 28px | 640, a little wide (`font-stretch: 112%`), letter spacing -0.02em |
-| Title of the lot panel | 22px | the same |
-| Number of pieces in the panel | 48px | the same |
-| Number of pieces on the phone | 92px | the same, letter spacing -0.04em |
-| Normal text, buttons | 14px, 16px on the phone | 400, and 550 to 600 for names and numbers |
-| Small text | 13px | 400. Nothing is smaller than this |
+| Text                          | Size                    | Weight                                                            |
+| ----------------------------- | ----------------------- | ----------------------------------------------------------------- |
+| Page title                    | 28px                    | 640, a little wide (`font-stretch: 112%`), letter spacing -0.02em |
+| Title of the lot panel        | 22px                    | the same                                                          |
+| Number of pieces in the panel | 48px                    | the same                                                          |
+| Number of pieces on the phone | 92px                    | the same, letter spacing -0.04em                                  |
+| Normal text, buttons          | 14px, 16px on the phone | 400, and 550 to 600 for names and numbers                         |
+| Small text                    | 13px                    | 400. Nothing is smaller than this                                 |
 
 - Use `font-variant-numeric: tabular-nums`, so that numbers do not jump.
 - Write numbers in the Indian style: `1,020` and `1,00,000`.
@@ -104,7 +113,10 @@ name of the garment decides which one. So a card says at once what is being made
 Every tile has a thin dark edge and a light line on top:
 
 ```css
-box-shadow: inset 0 0 0 1px rgb(0 0 0 / .22), inset 0 1px 0 rgb(255 255 255 / .35), 0 1px 3px rgb(0 0 0 / .3);
+box-shadow:
+  inset 0 0 0 1px rgb(0 0 0 / 0.22),
+  inset 0 1px 0 rgb(255 255 255 / 0.35),
+  0 1px 3px rgb(0 0 0 / 0.3);
 ```
 
 ## Parts
@@ -161,18 +173,18 @@ bottom, where the thumb is.
 
 Use Lucide icons, 2px lines, in the text colour or the accent.
 
-| Stage | Icon | Buyer | Colour of the logo |
-|---|---|---|---|
-| Cutting | `scissors` | Harbor Basics | `#c27a1e` |
-| Stitching | `spool` | Nila Kids | `#c04c78` |
-| Washing | `washing-machine` | Oak and Thread | `#2f6fc4` |
-| Quality check | `clipboard-check` | Sutra Home | `#7560cf` |
-| Packing | `package` | Northwind Wool | `#2f8481` |
-| Dispatch | `truck` | Pebble Junior | `#94751a` |
-| | | Tarn Outdoor | `#4a6db0` |
+| Stage         | Icon              | Buyer          | Colour of the logo |
+| ------------- | ----------------- | -------------- | ------------------ |
+| Cutting       | `scissors`        | Harbor Basics  | `#c27a1e`          |
+| Stitching     | `spool`           | Nila Kids      | `#c04c78`          |
+| Washing       | `washing-machine` | Oak and Thread | `#2f6fc4`          |
+| Quality check | `clipboard-check` | Sutra Home     | `#7560cf`          |
+| Packing       | `package`         | Northwind Wool | `#2f8481`          |
+| Dispatch      | `truck`           | Pebble Junior  | `#94751a`          |
+|               |                   | Tarn Outdoor   | `#4a6db0`          |
 
 A company has a logo: one bold white shape on its own colour, drawn for this project in `lib/looks.ts`. A person has a
-round face from `lib/faces.ts`. Everything else has a plain icon. That way "All buyers" does not look like one more
+round picture from `public/people`. Everything else has a plain icon. That way "All buyers" does not look like one more
 company. A buyer without a logo gets a plain tag.
 
 The mock-ups show a ring for the stages and folders for the buyers. The icons and logos above replace both.
