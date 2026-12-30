@@ -217,7 +217,7 @@ Why 404 and not 403 for a lot of another factory?
 - The sidebar: logo, factory switcher, search, buyers with their counts, theme.
 - The board: six columns with the stage icon, number of lots, supervisor and total pieces. A card shows the
   fabric, lot number, garment, pieces, and an orange "20 short" when pieces are missing.
-- The line of totals, "13 lots: 11 in production, 2 dispatched", and the tabs All lots, Short and Complete.
+- The line of totals, "13 lots: 11 in production, 2 dispatched", and the tabs All lots, Short and Nothing short.
 - An icon for every stage and a logo for every buyer, the same ones as in `docs/reference/3d/icons.js`.
 - The chosen factory is in the address (`/factories/1`), so a link opens the right one.
 - Loading, empty and error states. An error offers "Try again".
@@ -267,7 +267,8 @@ if two supervisors press the button at the same moment?
   Vercel docs for running Express, and use Neon's pooled connection.
 - Mark the live database, so that `npm run db:reset` refuses to touch it:
   `alter database <name> set app.environment = 'live'`.
-- Let only the website call the API from a browser (CORS).
+- Let only the website call the API from a browser. The website passes `/api` on to the API, so the browser sees
+  one address and the API needs no CORS headers. Without them, browsers do not let other websites read it.
 - The request limits, and a page title, description and preview picture for shared links.
 - The README, in this order: one sentence and the live link, a picture, what it does, how it is built (a small
   diagram), three decisions with what they cost, how to run it, how to test it, what is left out and why, and

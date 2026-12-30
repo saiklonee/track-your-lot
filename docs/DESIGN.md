@@ -139,7 +139,8 @@ Use Lucide icons, 2px lines, in the text colour or the accent.
 
 The mock-ups show a ring for the stages and folders for the buyers. Keep the ring on the board. Use the stage icons in
 the lot panel and in the 3D view, and the buyer logos in the lot panel in place of the plain name. Kite Apparel's
-three buyers have no logo yet: suggest some in the same style and ask me.
+three buyers: Northwind Wool `wind` on `#2f8481`, Pebble Junior `toy-brick` on `#94751a`, Tarn Outdoor `mountain` on
+`#4a6db0`.
 
 ## Words
 
