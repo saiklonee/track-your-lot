@@ -121,6 +121,9 @@ box-shadow:
 
 ## Parts
 
+**Messages and windows.** When something worked, a short message appears at the bottom for 4 seconds. What went wrong stays
+next to its button. A window and the lot panel close with Escape, with their button, or with a click next to them.
+
 **Column.** At the top: the icon of the stage, its name and the number of lots. At the bottom: the face and name of the
 supervisor, and the total pieces. The columns stand still, and only the lots inside them scroll. An empty column says "No lots here."
 

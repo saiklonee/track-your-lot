@@ -3,6 +3,7 @@
 import { useChangeBoard } from '../lib/use-board';
 import { Busy } from './busy';
 import { Modal } from './modal';
+import { toast } from './toast';
 
 /** Asks before something that can not be undone. */
 export function Confirm({
@@ -75,7 +76,15 @@ export function ConfirmRemove({
       busy="Removing"
       mutation={change}
       onConfirm={() =>
-        change.mutate({ method: 'DELETE', path }, { onSuccess: onRemoved })
+        change.mutate(
+          { method: 'DELETE', path },
+          {
+            onSuccess: () => {
+              onRemoved();
+              toast(`Removed ${name}.`);
+            },
+          },
+        )
       }
       onClose={onClose}
     />

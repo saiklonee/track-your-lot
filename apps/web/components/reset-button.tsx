@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { resetDemo } from '../lib/api';
 import { Confirm } from './confirm';
 import { Icon } from './icon';
+import { toast } from './toast';
 
 export function ResetButton() {
   const queryClient = useQueryClient();
@@ -29,12 +30,6 @@ export function ResetButton() {
         <Icon name="reset" />
         <span className="small:sr-only">Reset demo data</span>
       </button>
-      <p
-        role="status"
-        className="px-[11px] text-[13px] text-muted small:sr-only"
-      >
-        {reset.isSuccess && 'The sample is back.'}
-      </p>
       {asking && (
         <Confirm
           title="Put the sample back?"
@@ -43,7 +38,12 @@ export function ResetButton() {
           busy="Putting back"
           mutation={reset}
           onConfirm={() =>
-            reset.mutate(undefined, { onSuccess: () => setAsking(false) })
+            reset.mutate(undefined, {
+              onSuccess: () => {
+                setAsking(false);
+                toast('The sample is back.');
+              },
+            })
           }
           onClose={() => setAsking(false)}
         />

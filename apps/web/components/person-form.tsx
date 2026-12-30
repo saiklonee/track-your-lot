@@ -11,6 +11,7 @@ import { useChangeBoard } from '../lib/use-board';
 import { Choices } from './choices';
 import { Face } from './face';
 import { fieldClass, FormButtons, Modal } from './modal';
+import { toast } from './toast';
 
 /** Adds a person, or changes one. */
 export function PersonForm({
@@ -40,7 +41,12 @@ export function PersonForm({
           event.preventDefault();
           change.mutate(
             { method: person ? 'PUT' : 'POST', path, body: form },
-            { onSuccess: onClose },
+            {
+              onSuccess: () => {
+                onClose();
+                toast(`${person ? 'Saved' : 'Added'} ${form.name}.`);
+              },
+            },
           );
         }}
       >

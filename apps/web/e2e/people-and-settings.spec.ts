@@ -128,7 +128,11 @@ test('a new lot starts in the first column', async ({ page }) => {
   await page.getByRole('button', { name: 'Add a lot' }).click();
   await expect(page.getByLabel('Lot number')).toHaveValue('107');
   await page.getByLabel('Pieces').fill('150');
-  await page.getByRole('textbox', { name: 'Garment' }).fill('Dotted skirt');
+  const name = page.getByRole('textbox', { name: 'Garment name' });
+  await page.getByRole('dialog').getByText('Skirt', { exact: true }).click();
+  await expect(name).toHaveValue('Skirt');
+  await name.fill('Dotted skirt');
+  await expect(page.getByRole('radio', { name: 'Skirt' })).toBeChecked();
   await page.getByRole('dialog').getByText('Nila Kids').click();
   await page.getByTitle('dots').click();
   await page.getByRole('button', { name: 'Save', exact: true }).click();
@@ -138,4 +142,31 @@ test('a new lot starts in the first column', async ({ page }) => {
     .getByRole('button', { name: 'Lot 107' });
   await expect(lot).toContainText('Dotted skirt');
   await expect(lot).toContainText('150 pcs');
+
+  const message = page.getByText('Added lot 107.');
+  await expect(message).toBeVisible();
+  await expect(message).toBeHidden();
+});
+
+test('a click next to a window or the lot panel closes it', async ({
+  page,
+}) => {
+  await page.goto('/factories/1');
+  await page.getByRole('button', { name: 'Add a lot' }).click();
+  const box = (await page.getByRole('dialog').boundingBox())!;
+  // The edge inside the window, and a press that starts inside, keep it open.
+  await page.mouse.click(box.x + 6, box.y + 6);
+  await page.mouse.move(box.x + 40, box.y + 40);
+  await page.mouse.down();
+  await page.mouse.move(box.x - 40, box.y + 40);
+  await page.mouse.up();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.mouse.click(box.x - 40, box.y + 40);
+  await expect(page.getByRole('dialog')).toBeHidden();
+
+  await page.getByRole('button', { name: 'Lot 093' }).click();
+  const panel = page.getByRole('complementary', { name: 'Lot 093' });
+  await expect(panel).toBeVisible();
+  await page.getByRole('heading', { name: 'Factory floor' }).click();
+  await expect(panel).toBeHidden();
 });

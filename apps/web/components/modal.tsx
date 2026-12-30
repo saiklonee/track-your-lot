@@ -2,9 +2,31 @@
 
 import type { useChangeBoard } from '../lib/use-board';
 import { Busy } from './busy';
-import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 
-/** A form over the page. The browser keeps the focus inside, and gives it back. */
+/** The dark part around a window belongs to the window, so compare the place of the click. */
+function isOutside(event: MouseEvent<HTMLDialogElement>) {
+  const { left, right, top, bottom } =
+    event.currentTarget.getBoundingClientRect();
+  return (
+    event.target === event.currentTarget &&
+    (event.clientX < left ||
+      event.clientX > right ||
+      event.clientY < top ||
+      event.clientY > bottom)
+  );
+}
+
+/**
+ * A form over the page. The browser keeps the focus inside, and gives it back.
+ * Escape and a click next to the window close it.
+ */
 export function Modal({
   title,
   onClose,
@@ -15,6 +37,8 @@ export function Modal({
   children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  // Selecting text and letting go outside must not close the window.
+  const pressedOutside = useRef(false);
   const titleId = useId();
   useLayoutEffect(() => {
     const element = dialog.current!;
@@ -30,7 +54,13 @@ export function Modal({
         event.preventDefault();
         onClose();
       }}
-      className="floating m-auto max-h-[calc(100dvh-24px)] w-[460px] max-w-[calc(100vw-24px)] overflow-y-auto rounded-[20px] p-6 text-ink backdrop:bg-black/60"
+      onMouseDown={(event) => {
+        pressedOutside.current = isOutside(event);
+      }}
+      onClick={(event) => {
+        if (pressedOutside.current && isOutside(event)) onClose();
+      }}
+      className="window floating m-auto max-h-[calc(100dvh-24px)] w-[460px] max-w-[calc(100vw-24px)] overflow-y-auto rounded-[20px] p-6 text-ink backdrop:bg-black/60"
     >
       <h2 id={titleId} className="big mb-5 text-[22px] leading-tight">
         {title}
@@ -43,7 +73,7 @@ export function Modal({
 export const fieldClass =
   'field mt-1.5 block h-11 w-full rounded-xl px-3 text-base';
 
-/** The buttons under a form, with what went wrong above them. */
+/** The buttons under a form, with what went wrong above them. They stay in view when a form is long. */
 export function FormButtons({
   change,
   onCancel,
@@ -53,8 +83,8 @@ export function FormButtons({
 }) {
   const saving = change.isPending;
   return (
-    <>
-      <p role="alert" className="mt-4 min-h-5 text-[13px] font-semibold">
+    <div className="sticky -bottom-6 -mx-6 mt-4 -mb-6 bg-float px-6 pt-2 pb-6">
+      <p role="alert" className="min-h-5 text-[13px] font-semibold">
         {change.error?.message}
       </p>
       <div className="mt-2 flex justify-end gap-2">
@@ -73,6 +103,6 @@ export function FormButtons({
           {saving ? <Busy>Saving</Busy> : 'Save'}
         </button>
       </div>
-    </>
+    </div>
   );
 }

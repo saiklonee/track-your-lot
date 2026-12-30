@@ -55,8 +55,17 @@ export function LotPanel({
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !event.defaultPrevented) onClose();
     };
+    // A click on an empty place closes the panel. Buttons, other lots and turning the 3D view do not.
+    const closeOutside = ({ target }: MouseEvent) => {
+      const kept = 'aside, button, a, input, label, dialog, canvas';
+      if (target instanceof Element && !target.closest(kept)) onClose();
+    };
     window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
+    window.addEventListener('click', closeOutside);
+    return () => {
+      window.removeEventListener('keydown', closeOnEscape);
+      window.removeEventListener('click', closeOutside);
+    };
   }, [onClose]);
 
   return (

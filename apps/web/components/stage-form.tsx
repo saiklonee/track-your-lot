@@ -13,6 +13,7 @@ import { Choices } from './choices';
 import { Face } from './face';
 import { Icon } from './icon';
 import { fieldClass, FormButtons, Modal } from './modal';
+import { toast } from './toast';
 
 const iconName = (icon: Stage['icon']) => icon.replace('_', ' ');
 
@@ -53,7 +54,12 @@ export function StageForm({
             stage
               ? { method: 'PUT', path, body: form }
               : { method: 'POST', path, body: { ...form, before } },
-            { onSuccess: onClose },
+            {
+              onSuccess: () => {
+                onClose();
+                toast(`${stage ? 'Saved' : 'Added'} ${form.name}.`);
+              },
+            },
           );
         }}
       >

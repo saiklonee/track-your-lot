@@ -18,6 +18,7 @@ import { fieldClass } from './modal';
 import { PageFrame } from './page-frame';
 import { SettingsSkeleton } from './skeletons';
 import { StageForm } from './stage-form';
+import { toast } from './toast';
 
 export function SettingsPage({ factoryId }: { factoryId: string }) {
   return (
@@ -159,7 +160,10 @@ function NameForm({ factory }: { factory: Board['factory'] }) {
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        change.mutate({ method: 'PUT', path: '', body: form });
+        change.mutate(
+          { method: 'PUT', path: '', body: form },
+          { onSuccess: () => toast('Saved the name and place.') },
+        );
       }}
     >
       <h2 className="big mb-4 text-[20px]">Name and place</h2>
@@ -190,8 +194,8 @@ function NameForm({ factory }: { factory: Board['factory'] }) {
       >
         {change.isPending ? <Busy>Saving</Busy> : 'Save the name'}
       </button>
-      <p role="status" className="mt-2 min-h-5 text-[13px] text-muted">
-        {change.error?.message ?? (change.isSuccess && 'Saved.')}
+      <p role="alert" className="mt-2 min-h-5 text-[13px] font-semibold">
+        {change.error?.message}
       </p>
     </form>
   );
