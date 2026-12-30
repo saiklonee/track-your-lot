@@ -304,7 +304,7 @@ Apache-2.0. The icons are from Lucide. Copy the licence files from `docs/referen
 README. In the models, the colour `#ff00ff` stands for the fabric of a lot and `#00ff00` for a worker's shirt.
 The app swaps them.
 
-A room in the reference holds four carts. Decide with me what happens when a stage has more lots than that.
+A room holds four carts. When a stage has more lots, its sign says "+2 more", and that opens the board.
 
 **Done when**
 - [ ] Moving a lot in either view shows in the other.

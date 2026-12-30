@@ -26,7 +26,8 @@ they read its number.
 
 ## Colours
 
-Define these once as CSS variables and use only the names. Dark is the default.
+Define these once as CSS variables and use only the names. Dark is the default. The main colour is the blue of the
+logo, `#0e61db`. The pictures in `docs/reference/design/` are older and still show green.
 
 | Name | Dark | Light | Use |
 |---|---|---|---|
@@ -38,7 +39,7 @@ Define these once as CSS variables and use only the names. Dark is the default.
 | `--line` | white at 8.5% | `rgb(16 28 25)` at 11% | Thin borders |
 | `--ink` | `#f1f4f3` | `#151a19` | Main text |
 | `--muted` | `#a0aaa7` | `#56615e` | Second text |
-| `--accent` | `#6fdcc8` | `#0b6d5f` | Selected, progress, focus |
+| `--accent` | `#8bb8ff` | `#0b55c4` | Selected, progress, focus |
 | `--short` | `#f7ab4a` | `#8f4700` | Missing pieces, and nothing else |
 | `--short-bg` | `#f7ab4a` at 13% | `#ffeccf` | Behind the text about missing pieces |
 
@@ -62,9 +63,9 @@ box-shadow: 0 0 0 1px rgb(16 28 25 / .12), inset 0 1px 0 #ffffff, 0 1px 2px rgb(
 The main button, the same in both themes. Use it once per screen, for the most important action:
 
 ```css
-background: linear-gradient(#158573, #0c6557);   /* hover: #148070 to #0a584c */
+background: linear-gradient(#1f6fe5, #0e61db);   /* hover: #0e61db to #0b4fb8 */
 color: #ffffff;
-box-shadow: 0 0 0 1px #08493f, inset 0 1px 0 rgb(255 255 255 / .28), 0 1px 3px rgb(4 40 34 / .45);
+box-shadow: 0 0 0 1px #0a47a3, inset 0 1px 0 rgb(255 255 255 / .28), 0 1px 3px rgb(6 24 47 / .45);
 ```
 
 ## Text
@@ -88,7 +89,7 @@ Font: **Mona Sans** (Google Fonts, with the width axis). Fallback: `system-ui, s
 
 - Rounded corners: panel 18px, columns and lot panel 16px, cards 13px, buttons 11 to 12px, small tags 7px.
 - The space around the page is 8px. The panel has 24px inside. Columns are 10px apart and cards 8px.
-- The sidebar is about 232px wide, and the lot panel is 372px.
+- The sidebar is about 232px wide, or 70px when it is small, and the lot panel is 372px.
 - On touch screens, everything that can be tapped is at least 44px high.
 
 ## Fabric tiles
@@ -125,7 +126,14 @@ missing), the warning, the form, the history with the newest first.
 **Factory switcher.** At the top of the sidebar, with the first letter of the factory on its own colour. The menu opens
 below it and marks the current one.
 
-**Buyers.** A list with coloured folders and the number of lots. The chosen one is raised.
+**Buyers.** A list with the logo of each buyer and the number of lots. The chosen one is raised.
+
+**Small sidebar.** A button shrinks the sidebar to its icons and logos. The browser remembers it. Only then do the
+icons have tooltips. The buttons for the tour and the sidebar always have one, because they have no words.
+
+**3D view.** The same lots as carts, in the same filters. A room shows four carts, then "+2 more", which opens the
+board. The route on the floor is orange, as in the approved picture. That is the one exception to the orange rule.
+While it loads, the page says "Building the 3D factory".
 
 **Phone screen.** One lot, one question and one large number. Four keys: -10, -1, +1, +10. The main button is at the
 bottom, where the thumb is.
@@ -144,7 +152,7 @@ Use Lucide icons, 2px lines, in the text colour or the accent.
 | Dispatch | `truck` | | |
 
 The mock-ups show a ring for the stages and folders for the buyers. Keep the ring on the board. Use the stage icons in
-the lot panel and in the 3D view, and the buyer logos in the lot panel in place of the plain name. Kite Apparel's
+the lot panel and in the 3D view, and the buyer logos in the sidebar, the lot panel and on the carts. Kite Apparel's
 three buyers: Northwind Wool `wind` on `#2f8481`, Pebble Junior `toy-brick` on `#94751a`, Tarn Outdoor `mountain` on
 `#4a6db0`.
 
@@ -160,7 +168,7 @@ three buyers: Northwind Wool `wind` on `#2f8481`, Pebble Junior `toy-brick` on `
 - Text contrast is at least 4.5:1 in both themes.
 - Colour is never the only sign. Orange always comes with words such as "20 short".
 - Everything works with the keyboard, with a visible 2px accent outline. Only the search box differs: its icon turns
-  green. Escape closes the panel and the menus.
+  blue. Escape closes the panel and the menus.
 - With "reduce motion" on, nothing slides or rises.
 
 ## Please avoid

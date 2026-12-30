@@ -13,10 +13,13 @@ A lot is one batch of garments. It moves through six stages: cutting, stitching,
 - **The board** shows every lot in its stage, with the number of pieces and an orange "20 short" when pieces are missing.
 - **Moving a lot** asks how many pieces are leaving, and says what will happen before it happens: "This marks 8 pieces short in washing."
 - **Dragging a card** to the next column does the same.
+- **The 3D view** shows the same lots as carts in a small factory. When a lot moves, its cart rolls to the next room.
 - **A short tour** explains the board on the first visit.
 - **The history** of a lot shows who had it, what came in, what went out and where pieces were lost.
 - **A phone screen** lets a supervisor move a lot with four large keys.
 - Two factories, search, filters by buyer, a dark and a light theme, and full use by keyboard.
+
+![The same lots in the 3D view](docs/pictures/3d.png)
 
 <img src="docs/pictures/phone.png" alt="The phone screen for a supervisor" width="260">
 
@@ -33,7 +36,7 @@ flowchart LR
 
 | Folder            | What is in it                                                                   |
 | ----------------- | ------------------------------------------------------------------------------- |
-| `apps/web`        | The website: Next.js, React, Tailwind CSS, TanStack Query and GSAP              |
+| `apps/web`        | The website: Next.js, React, Tailwind CSS, TanStack Query, GSAP, Three.js       |
 | `apps/api`        | The API: Express and plain SQL. Routes call services, and services call queries |
 | `packages/shared` | The stages, the types and the checks that both sides use                        |
 | `docs`            | The build plan and the design guide                                             |
@@ -71,7 +74,7 @@ npm run check
 
 This checks the style and the types, runs the tests, builds the website and then uses it in a real browser. GitHub runs the same on every push. The tests use separate tables, or undo what they did, so the data in your database stays the same.
 
-The tests cover two people moving one lot at the same time, a move that fails halfway, a lot asked for through the wrong factory, a double click, and the API being down.
+The tests cover two people moving one lot at the same time, a move that fails halfway, a lot asked for through the wrong factory, a double click, and the API being down. The two tests that click inside the 3D view need a graphics card, so they run on a normal computer but not on GitHub.
 
 ## What is left out, and why
 
@@ -79,6 +82,11 @@ The tests cover two people moving one lot at the same time, a move that fails ha
 - **Undo.** Lots only move forward. A real product would add a correction that stays in the history.
 - **Adding lots.** The sample lots are enough to show the idea.
 - **Live updates.** The board updates after your own moves and when you come back to the tab, but not at the moment someone else moves a lot.
+
+## Credits
+
+- The 3D models were made with sand3d ([Apache-2.0](apps/web/public/models/sand3d-license.txt)) and are drawn with [Three.js](https://threejs.org) and [React Three Fiber](https://r3f.docs.pmnd.rs) (both MIT).
+- The icons are from [Lucide](https://lucide.dev) ([ISC](apps/web/components/lucide-license.txt)). The font is Mona Sans.
 
 ## How AI was used
 

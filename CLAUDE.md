@@ -41,7 +41,7 @@ every part of it, so clear code matters more than clever code.
 ## Design
 The full guide is `docs/DESIGN.md`. The rules people forget most:
 - Orange means one thing only: pieces are missing. Do not use it for anything else in the dashboard.
-- Green is the main colour. Dark is the default theme, and light works too.
+- Blue (`#0e61db`, from the logo) is the main colour. Dark is the default theme, and light works too.
 - Text must be readable (contrast 4.5:1), everything works with the keyboard, and touch targets are at
   least 44px on touch screens.
 - Compare each finished screen with its picture in `docs/reference/design/`, and tell me what differs.
