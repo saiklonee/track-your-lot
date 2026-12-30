@@ -1,5 +1,6 @@
+import express from 'express';
 import pg from 'pg';
-import { createApp } from './app.ts';
+import { createApp } from './create-app.ts';
 import { readEnv } from './env.ts';
 
 let env;
@@ -21,7 +22,10 @@ pool.on('error', (error) => {
 });
 
 const { API_PORT } = env;
-createApp(() => pool.query('select 1')).listen(API_PORT, (error) => {
+// Vercel finds the API by looking for a server.ts that imports express.
+const server = express();
+server.use(createApp(pool));
+server.listen(API_PORT, (error) => {
   if (error) throw error;
   console.log(`API ready on http://localhost:${API_PORT}`);
 });
