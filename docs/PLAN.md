@@ -247,6 +247,7 @@ do for us?
   button to move.
 - The board on a phone: the columns scroll sideways, and nothing is cut off at 360px.
 - A "Reset demo data" button.
+- Added later: dragging a card, a tour for a first visit, grey shapes while loading, and GSAP (free) for movement.
 
 **I write this:** the function that takes a lot and a number of pieces and returns the message and whether the
 move is allowed. The panel and the phone screen both use it.

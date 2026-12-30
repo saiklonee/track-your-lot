@@ -112,6 +112,12 @@ right. The chosen card has a 2px accent line around it. On hover it rises by 2px
 **Totals.** "13 lots: 11 in production, 2 dispatched", and next to it "32 pieces short" in orange. The numbers always
 match the cards that are showing.
 
+**Moving parts.** GSAP makes the chosen tab, buyer and theme glide, moves a card to its new column and draws the tour.
+A mouse can drag a card to the next column; dropping it opens the lot with the number ready to type over. Grey shapes
+stand in for the board, a lot and its history while they load.
+
+**Tour.** Seven short steps for a first visit, with one part of the screen lit at a time. The Tour button starts it again.
+
 **Lot panel.** It slides in from the right in 0.24 seconds and floats over the board with a deep shadow. From the top:
 fabric and name, the large number "480 of 500 pieces", a progress line in six parts (orange where pieces went
 missing), the warning, the form, the history with the newest first.
@@ -153,7 +159,8 @@ three buyers: Northwind Wool `wind` on `#2f8481`, Pebble Junior `toy-brick` on `
 
 - Text contrast is at least 4.5:1 in both themes.
 - Colour is never the only sign. Orange always comes with words such as "20 short".
-- Everything works with the keyboard, with a visible 2px accent outline. Escape closes the panel and the menus.
+- Everything works with the keyboard, with a visible 2px accent outline. Only the search box differs: its icon turns
+  green. Escape closes the panel and the menus.
 - With "reduce motion" on, nothing slides or rises.
 
 ## Please avoid

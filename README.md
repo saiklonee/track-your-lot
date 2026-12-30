@@ -12,6 +12,8 @@ A lot is one batch of garments. It moves through six stages: cutting, stitching,
 
 - **The board** shows every lot in its stage, with the number of pieces and an orange "20 short" when pieces are missing.
 - **Moving a lot** asks how many pieces are leaving, and says what will happen before it happens: "This marks 8 pieces short in washing."
+- **Dragging a card** to the next column does the same.
+- **A short tour** explains the board on the first visit.
 - **The history** of a lot shows who had it, what came in, what went out and where pieces were lost.
 - **A phone screen** lets a supervisor move a lot with four large keys.
 - Two factories, search, filters by buyer, a dark and a light theme, and full use by keyboard.
@@ -31,7 +33,7 @@ flowchart LR
 
 | Folder            | What is in it                                                                   |
 | ----------------- | ------------------------------------------------------------------------------- |
-| `apps/web`        | The website: Next.js, React, Tailwind CSS and TanStack Query                    |
+| `apps/web`        | The website: Next.js, React, Tailwind CSS, TanStack Query and GSAP              |
 | `apps/api`        | The API: Express and plain SQL. Routes call services, and services call queries |
 | `packages/shared` | The stages, the types and the checks that both sides use                        |
 | `docs`            | The build plan and the design guide                                             |
