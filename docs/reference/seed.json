@@ -1,0 +1,52 @@
+[
+  {
+    "name": "Marigold Garments",
+    "city": "Tiruppur",
+    "owner": "Meera",
+    "supervisors": {
+      "cutting": "Ramesh",
+      "stitching": "Farida",
+      "washing": "Suresh",
+      "quality_check": "Lata",
+      "packing": "Imran",
+      "dispatch": "Devi"
+    },
+    "lots": [
+      { "lotNumber": "106", "garment": "Zip hoodie", "buyer": "Harbor Basics", "fabric": "mustard", "startPieces": 280, "piecesOutPerStage": [] },
+      { "lotNumber": "105", "garment": "Kids frock", "buyer": "Nila Kids", "fabric": "dots", "startPieces": 240, "piecesOutPerStage": [] },
+      { "lotNumber": "104", "garment": "Navy polo", "buyer": "Harbor Basics", "fabric": "navy", "startPieces": 500, "piecesOutPerStage": [] },
+      { "lotNumber": "103", "garment": "Check shirt", "buyer": "Oak and Thread", "fabric": "check", "startPieces": 420, "piecesOutPerStage": [420] },
+      { "lotNumber": "102", "garment": "Striped tee", "buyer": "Nila Kids", "fabric": "stripe", "startPieces": 300, "piecesOutPerStage": [300] },
+      { "lotNumber": "101", "garment": "Denim shirt", "buyer": "Oak and Thread", "fabric": "denim", "startPieces": 500, "piecesOutPerStage": [500, 480] },
+      { "lotNumber": "099", "garment": "Pinstripe shirt", "buyer": "Harbor Basics", "fabric": "pin", "startPieces": 450, "piecesOutPerStage": [450, 450] },
+      { "lotNumber": "098", "garment": "Navy chinos", "buyer": "Oak and Thread", "fabric": "navy", "startPieces": 360, "piecesOutPerStage": [360, 360, 360] },
+      { "lotNumber": "097", "garment": "Linen kurta", "buyer": "Sutra Home", "fabric": "linen", "startPieces": 300, "piecesOutPerStage": [300, 296, 296] },
+      { "lotNumber": "096", "garment": "Mustard tee", "buyer": "Harbor Basics", "fabric": "mustard", "startPieces": 600, "piecesOutPerStage": [600, 600, 600, 592] },
+      { "lotNumber": "095", "garment": "Check pyjama", "buyer": "Sutra Home", "fabric": "check", "startPieces": 400, "piecesOutPerStage": [400, 400, 400, 400] },
+      { "lotNumber": "093", "garment": "Striped shirt", "buyer": "Nila Kids", "fabric": "stripe", "startPieces": 350, "piecesOutPerStage": [350, 350, 350, 350, 350] },
+      { "lotNumber": "092", "garment": "Denim skirt", "buyer": "Oak and Thread", "fabric": "denim", "startPieces": 220, "piecesOutPerStage": [220, 220, 220, 220, 220] }
+    ]
+  },
+  {
+    "name": "Kite Apparel",
+    "city": "Ludhiana",
+    "owner": "Harpreet",
+    "supervisors": {
+      "cutting": "Gurdeep",
+      "stitching": "Simran",
+      "washing": "Manoj",
+      "quality_check": "Asha",
+      "packing": "Balwinder",
+      "dispatch": "Ritu"
+    },
+    "lots": [
+      { "lotNumber": "214", "garment": "Fleece jacket", "buyer": "Tarn Outdoor", "fabric": "navy", "startPieces": 260, "piecesOutPerStage": [] },
+      { "lotNumber": "213", "garment": "Knit pullover", "buyer": "Northwind Wool", "fabric": "linen", "startPieces": 320, "piecesOutPerStage": [320] },
+      { "lotNumber": "212", "garment": "Dotted dress", "buyer": "Pebble Junior", "fabric": "dots", "startPieces": 180, "piecesOutPerStage": [180] },
+      { "lotNumber": "211", "garment": "Rib cardigan", "buyer": "Northwind Wool", "fabric": "mustard", "startPieces": 400, "piecesOutPerStage": [400, 385] },
+      { "lotNumber": "209", "garment": "Check flannel", "buyer": "Tarn Outdoor", "fabric": "check", "startPieces": 540, "piecesOutPerStage": [540, 540, 540] },
+      { "lotNumber": "208", "garment": "Pinstripe set", "buyer": "Pebble Junior", "fabric": "pin", "startPieces": 210, "piecesOutPerStage": [210, 210, 207, 207] },
+      { "lotNumber": "205", "garment": "Striped jersey", "buyer": "Pebble Junior", "fabric": "stripe", "startPieces": 300, "piecesOutPerStage": [300, 300, 300, 300, 300] }
+    ]
+  }
+]

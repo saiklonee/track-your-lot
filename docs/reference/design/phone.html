@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mock-up: Supervisor phone</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..700&display=swap">
+<style>
+body{margin:0}
+a{color:#6fdcc8}a:hover{color:#a5ecdf}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:2px solid #6fdcc8;outline-offset:3px}
+.key{background:linear-gradient(#303535,#262a2a);box-shadow:0 0 0 1px rgb(0 0 0/.6),inset 0 1px 0 rgb(255 255 255/.12),0 2px 5px rgb(0 0 0/.45)}
+.key:active{background:#222626}
+.go{background:linear-gradient(#158573,#0c6557);color:#ffffff;box-shadow:0 0 0 1px #08493f,inset 0 1px 0 rgb(255 255 255/.28),0 2px 6px rgb(0 0 0/.45)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="screen">
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 28px 20px 24px; display: flex; flex-direction: column; background: #0f1111; color: #f1f4f3; font-family: 'Mona Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.4; font-variant-numeric: tabular-nums; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 14px">
+<span aria-hidden="true" style="width: 60px; height: 60px; border-radius: 15px; background: repeating-linear-gradient(120deg, #2f4a7d 0 2px, #45659f 2px 4px); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .22), inset 0 1px 0 rgb(255 255 255 / .35)"></span>
+<div>
+<h1 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 640; font-stretch: 112%; letter-spacing: -0.02em">Lot 101</h1>
+<p style="margin: 0; color: #a0aaa7">Denim shirt for Oak and Thread</p>
+</div>
+</div>
+
+<div style="margin-top: 26px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px" aria-hidden="true">
+<sc-for list="{{ stages }}" as="s">
+<span style="height: 7px; border-radius: 4px; background: {{ s.color }}"></span>
+</sc-for>
+</div>
+<p style="margin: 10px 0 0; color: #a0aaa7">{{ stageLine }}</p>
+
+<section style="margin-top: 26px; padding: 26px 18px 18px; border-radius: 22px; background: #171919; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .085)">
+<h2 id="q" style="margin: 0; font-size: 16px; font-weight: 550; text-align: center">{{ question }}</h2>
+<output aria-live="polite" style="display: block; margin: 12px 0 2px; text-align: center; font-size: 92px; line-height: 1; font-weight: 640; font-stretch: 112%; letter-spacing: -0.04em">{{ count }}</output>
+<p style="margin: 0; text-align: center; color: #a0aaa7">480 came in</p>
+<sc-if value="{{ entering }}">
+<div role="group" aria-labelledby="q" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-top: 24px">
+<sc-for list="{{ keys }}" as="k">
+<button type="button" class="key" onClick="{{ k.press }}" style="height: 64px; border-radius: 16px; font-size: 20px; font-weight: 600">{{ k.label }}</button>
+</sc-for>
+</div>
+</sc-if>
+</section>
+
+<p role="status" style="margin: 14px 0 0; padding: 14px 16px; border-radius: 15px; background: {{ noteBg }}; color: {{ noteInk }}; font-weight: 600">{{ note }}</p>
+<button type="button" class="go" onClick="{{ submit }}" style="margin-top: auto; height: 60px; border-radius: 17px; font-size: 18px; font-weight: 600">{{ action }}</button>
+</div>
+</template>
+<script>
+/* Tiny helper that fills this mock-up with its sample data. Not part of the design: do not copy it. */
+class DCLogic { constructor(props) { this.props = props; } setState(next) { Object.assign(this.state, next); draw(); } }
+const look = (path, scope) => path.trim().split('.').reduce((v, k) => v?.[k], scope);
+const fill = (text, scope) => { const one = text.match(/^\{\{([^}]+)\}\}$/); return one ? look(one[1], scope) : text.replace(/\{\{([^}]+)\}\}/g, (_, p) => look(p, scope) ?? ''); };
+function build(node, scope, into) {
+  if (node.nodeType === 3) return into.append(String(fill(node.data, scope) ?? ''));
+  if (node.nodeType !== 1) return;
+  const name = node.localName, kids = (to, s) => node.childNodes.forEach((c) => build(c, s, to));
+  if (name === 'sc-if') return fill(node.getAttribute('value'), scope) ? kids(into, scope) : undefined;
+  if (name === 'sc-for') return fill(node.getAttribute('list'), scope).forEach((item) => kids(into, { ...scope, [node.getAttribute('as')]: item }));
+  const e = node.cloneNode(false);
+  for (const { name: a, value } of [...node.attributes]) {
+    const v = fill(value, scope);
+    if (a.startsWith('on')) { e.removeAttribute(a); e.addEventListener(a === 'onchange' ? 'input' : a.slice(2), v); }
+    else { e.setAttribute(a, String(v)); if (a === 'value') e.value = v; }
+  }
+  kids(e, scope); into.append(e);
+}
+let app;
+function draw() {
+  const root = document.getElementById('app'), was = document.activeElement?.id || document.activeElement?.getAttribute?.('aria-label');
+  const next = document.createDocumentFragment(), values = app.renderVals();
+  document.getElementById('screen').content.childNodes.forEach((n) => build(n, values, next));
+  root.replaceChildren(next);
+  if (was) [...root.querySelectorAll('[id],[aria-label]')].find((e) => e.id === was || e.getAttribute('aria-label') === was)?.focus();
+}
+
+/* The sample data and what the buttons do. */
+class Component extends DCLogic {
+  state = { count: 472, done: false };
+  renderVals() {
+    const { count, done } = this.state, short = 480 - count, at = done ? 3 : 2, warn = !done && short > 0;
+    return {
+      count, entering: !done, question: done ? 'Pieces moved' : 'How many pieces are leaving?',
+      stages: [0, 1, 2, 3, 4, 5].map((i) => ({ color: i === 1 ? '#f7ab4a' : i <= at ? '#6fdcc8' : 'rgb(255 255 255 / .12)' })),
+      stageLine: done ? 'Now in quality check' : 'Now in washing, next is quality check',
+      keys: [-10, -1, 1, 10].map((d) => ({ label: (d > 0 ? '+' : '−') + Math.abs(d), press: () => this.setState({ count: Math.min(480, Math.max(0, count + d)) }) })),
+      note: done ? 'Saved in the lot history.' : short ? short + ' pieces will be marked short.' : 'All pieces are here.',
+      noteBg: warn ? 'rgb(247 171 74 / .13)' : 'rgb(111 220 200 / .12)', noteInk: warn ? '#f7ab4a' : '#6fdcc8',
+      action: done ? 'Undo' : 'Move to quality check', submit: () => this.setState({ done: !done })
+    };
+  }
+}
+
+app = new Component({});
+draw();
+</script>
+</body>
+</html>

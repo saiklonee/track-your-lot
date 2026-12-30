@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mock-up: Floor board and lot panel</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..700&display=swap">
+<style>
+body{margin:0}
+a{color:#0d6a5d}a:hover{color:#0a5248}
+.tyl{--canvas:light-dark(#e9ebea,#0f1111);--panel:light-dark(#fafbfa,#171919);--float:light-dark(#ffffff,#1d2020);--well:light-dark(#ffffff,#111313);--col:light-dark(rgb(16 28 25/.045),rgb(255 255 255/.045));--line:light-dark(rgb(16 28 25/.11),rgb(255 255 255/.085));--ink:light-dark(#151a19,#f1f4f3);--muted:light-dark(#56615e,#a0aaa7);--accent:light-dark(#0b6d5f,#6fdcc8);--short:light-dark(#8f4700,#f7ab4a);--shortbg:light-dark(#ffeccf,rgb(247 171 74/.13));background:var(--canvas);color:var(--ink);font-family:'Mona Sans',system-ui,sans-serif;font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased}
+.tyl button,.tyl input{font:inherit;color:inherit}
+.tyl button{cursor:pointer;border:0;background:none;padding:0;text-align:left}
+.tyl :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tyl h1,.tyl h2,.tyl h3,.tyl p{margin:0}
+.tyl .big{font-stretch:112%;font-weight:640;letter-spacing:-.02em}
+.tyl .raised{background:linear-gradient(light-dark(#ffffff,#303535),light-dark(#f3f5f4,#262a2a));box-shadow:0 0 0 1px light-dark(rgb(16 28 25/.12),rgb(0 0 0/.6)),inset 0 1px 0 light-dark(#ffffff,rgb(255 255 255/.12)),0 1px 2px light-dark(rgb(16 28 25/.12),rgb(0 0 0/.5))}
+.tyl .lot{transition:translate .16s ease-out}.tyl .lot:hover{translate:0 -2px}
+.tyl .quiet:hover{background:var(--col)}
+.tyl .go{background:linear-gradient(#158573,#0c6557);color:#ffffff;box-shadow:0 0 0 1px #08493f,inset 0 1px 0 rgb(255 255 255/.28),0 1px 3px rgb(4 40 34/.45)}
+.tyl .go:hover{background:linear-gradient(#148070,#0a584c)}
+.tyl .cloth{box-shadow:inset 0 0 0 1px rgb(0 0 0/.22),inset 0 1px 0 rgb(255 255 255/.35),0 1px 3px rgb(0 0 0/.3)}
+.tyl .drawer{animation:slide .24s cubic-bezier(.2,.9,.3,1)}
+@keyframes slide{from{opacity:0;transform:translateX(24px)}}
+@media (prefers-reduced-motion:reduce){.tyl .drawer{animation:none}.tyl .lot{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="screen">
+<div class="tyl" style="color-scheme: {{ scheme }}; min-height: 100vh; box-sizing: border-box; padding: 8px; display: flex; flex-wrap: wrap; font-variant-numeric: tabular-nums">
+
+<nav aria-label="Lots" style="flex: 1 1 232px; box-sizing: border-box; padding: 14px 16px 12px 10px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 6px">
+<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M8.5 2 H21 a3 3 0 0 1 3 3 V21 a3 3 0 0 1 -3 3 H5 a3 3 0 0 1 -3 -3 V8.5 Z" fill="var(--ink)"></path><circle cx="9" cy="9" r="2" fill="var(--canvas)"></circle><path d="M6.5 18 H19.5" stroke="var(--canvas)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 3.4"></path></svg>
+<span class="big" style="font-size: 17px">TrackYourLot</span>
+</div>
+
+<div onKeyDown="{{ menuKey }}" style="position: relative">
+<button type="button" class="raised" onClick="{{ toggleMenu }}" aria-expanded="{{ menuOpen }}" aria-label="Switch factory, now {{ factory.name }}" style="display: flex; align-items: center; gap: 11px; width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 13px">
+<span class="cloth" aria-hidden="true" style="flex-shrink: 0; width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: {{ factory.tile }}; color: #ffffff; font-weight: 700">{{ factory.letter }}</span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600">{{ factory.name }}</span><span style="display: block; font-size: 13px; color: var(--muted)">{{ factory.city }}</span></span>
+<svg width="14" height="16" viewBox="0 0 14 16" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l3-3 3 3M4 10l3 3 3-3"></path></svg>
+</button>
+<sc-if value="{{ menuOpen }}">
+<div role="group" aria-label="Factories" style="position: absolute; z-index: 5; top: calc(100% + 8px); left: 0; right: 0; padding: 6px; border-radius: 15px; background: var(--float); box-shadow: 0 0 0 1px var(--line), 0 24px 60px -12px light-dark(rgb(16 28 25 / .3), rgb(0 0 0 / .8))">
+<sc-for list="{{ factories }}" as="f">
+<button type="button" class="quiet" onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="display: flex; align-items: center; gap: 11px; width: 100%; box-sizing: border-box; padding: 8px; border-radius: 10px">
+<span class="cloth" aria-hidden="true" style="flex-shrink: 0; width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: {{ f.tile }}; color: #ffffff; font-weight: 700">{{ f.letter }}</span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 550">{{ f.name }}</span><span style="display: block; font-size: 13px; color: var(--muted)">{{ f.total }} lots</span></span>
+<sc-if value="{{ f.on }}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"></path></svg></sc-if>
+</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+
+<label class="raised" style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-radius: 11px">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"></circle><path d="M10.6 10.6 L14 14"></path></svg>
+<input type="search" aria-label="Find a lot" placeholder="Find a lot" value="{{ query }}" onChange="{{ setQuery }}" style="flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; outline-offset: 6px">
+</label>
+
+<div>
+<h2 style="padding: 0 10px 8px; font-size: 13px; font-weight: 400; color: var(--muted)">Buyers</h2>
+<div style="display: flex; flex-direction: column; gap: 3px">
+<sc-for list="{{ buyers }}" as="b">
+<button type="button" class="{{ b.look }}" onClick="{{ b.pick }}" aria-pressed="{{ b.on }}" style="display: flex; align-items: center; gap: 11px; height: 40px; padding: 0 11px; border-radius: 11px; color: {{ b.ink }}; font-weight: {{ b.weight }}">
+<svg width="20" height="17" viewBox="0 0 20 17" aria-hidden="true"><path d="M1 3.4 A2.4 2.4 0 0 1 3.4 1 H7 L9.2 3.2 H16.6 A2.4 2.4 0 0 1 19 5.6 V13.6 A2.4 2.4 0 0 1 16.6 16 H3.4 A2.4 2.4 0 0 1 1 13.6 Z" fill="{{ b.color }}" opacity=".6"></path><path d="M1 7 H19 V13.6 A2.4 2.4 0 0 1 16.6 16 H3.4 A2.4 2.4 0 0 1 1 13.6 Z" fill="{{ b.color }}"></path></svg>
+<span style="flex: 1">{{ b.name }}</span>
+<span style="font-weight: 400; color: var(--muted)">{{ b.total }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px 0 10px">
+<span style="color: var(--muted)">Theme</span>
+<div role="group" aria-label="Theme" style="display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--col); box-shadow: inset 0 0 0 1px var(--line)">
+<button type="button" class="{{ lightLook }}" onClick="{{ goLight }}" aria-label="Light" aria-pressed="{{ isLight }}" style="width: 38px; height: 32px; border-radius: 9px; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.8"></circle><path d="M8 1.3v1.4M8 13.3v1.4M1.3 8h1.4M13.3 8h1.4M3.3 3.3l1 1M11.7 11.7l1 1M3.3 12.7l1-1M11.7 4.3l1-1"></path></svg></button>
+<button type="button" class="{{ darkLook }}" onClick="{{ goDark }}" aria-label="Dark" aria-pressed="{{ isDark }}" style="width: 38px; height: 32px; border-radius: 9px; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 9.8 A6 6 0 0 1 6.2 2.4 A6 6 0 1 0 13.6 9.8 Z" fill="currentColor"></path></svg></button>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 11px; padding: 10px; border-radius: 14px; background: var(--col)">
+<span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(#f0b468, #c9743a); color: #2c1503; font-weight: 700">{{ factory.initial }}</span>
+<span><span style="display: block; font-weight: 600">{{ factory.owner }}</span><span style="display: block; font-size: 13px; color: var(--muted)">Factory owner, sample</span></span>
+</div>
+</div>
+</nav>
+
+<main style="position: relative; flex: 999 1 560px; min-width: 0; box-sizing: border-box; border-radius: 18px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); padding: 26px 24px 24px; display: flex; flex-direction: column; overflow: hidden">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-bottom: 22px">
+<div>
+<h1 class="big" style="font-size: 28px; line-height: 1.15">Factory floor</h1>
+<p style="margin-top: 6px; font-size: 15px; color: var(--muted)">{{ allLots }} lots: {{ floorLots }} in production, {{ sentLots }} dispatched <span style="color: var(--short); font-weight: 600; margin-left: 10px">{{ shortTotal }} pieces short</span></p>
+</div>
+<div role="group" aria-label="Which lots" style="display: flex; gap: 2px; padding: 4px; border-radius: 14px; background: var(--col); box-shadow: inset 0 0 0 1px var(--line)">
+<sc-for list="{{ tabs }}" as="t">
+<button type="button" class="{{ t.look }}" onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="height: 36px; padding: 0 16px; border-radius: 10px; font-weight: 500; color: {{ t.ink }}">{{ t.name }}</button>
+</sc-for>
+</div>
+</header>
+
+<div style="flex: 1; min-height: 0; overflow-x: auto; display: grid">
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; min-width: 1060px">
+<sc-for list="{{ columns }}" as="col">
+<section aria-label="{{ col.name }}" style="display: flex; flex-direction: column; border-radius: 16px; background: var(--col); box-shadow: inset 0 0 0 1px var(--line); padding: 0 8px 8px">
+<h2 style="display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 6px; font-size: 14px; font-weight: 550">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="color: var(--accent)"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.6"></circle><circle cx="8" cy="8" r="2.1" fill="none" stroke="currentColor" stroke-width="4.2" stroke-dasharray="{{ col.pie }}" transform="rotate(-90 8 8)"></circle></svg>
+{{ col.name }} <span style="font-weight: 400; color: var(--muted)">{{ col.total }}</span>
+</h2>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 120px">
+<sc-for list="{{ col.lots }}" as="lot">
+<button type="button" class="raised lot" onClick="{{ lot.pick }}" aria-pressed="{{ lot.selected }}" style="display: block; border-radius: 13px; padding: 11px; outline: {{ lot.ring }}">
+<span style="display: flex; align-items: center; gap: 10px">
+<span class="cloth" style="flex-shrink: 0; width: 36px; height: 36px; border-radius: 9px; background: {{ lot.fabric }}"></span>
+<span style="min-width: 0"><span style="display: block; font-weight: 600">Lot {{ lot.id }}</span><span style="display: block; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ lot.garment }}</span></span>
+</span>
+<span style="display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 24px; margin-top: 12px">
+<span style="font-weight: 550">{{ lot.countText }}</span>
+<sc-if value="{{ lot.isShort }}">
+<span style="padding: 2px 8px; border-radius: 7px; background: var(--shortbg); color: var(--short); font-size: 13px; font-weight: 600; white-space: nowrap">{{ lot.short }} short</span>
+</sc-if>
+</span>
+</button>
+</sc-for>
+<sc-if value="{{ col.empty }}">
+<p style="padding: 22px 8px; text-align: center; font-size: 13px; color: var(--muted)">No lots here.</p>
+</sc-if>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; margin-top: 10px; height: 42px; padding: 0 12px; border-radius: 11px; background: var(--well); box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; color: var(--muted)"><span>{{ col.lead }}</span><span>{{ col.pieces }} pcs</span></div>
+</section>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{ open }}">
+<aside class="drawer" aria-label="Selected lot" style="position: absolute; top: 12px; right: 12px; bottom: 12px; width: 372px; max-width: calc(100% - 24px); box-sizing: border-box; overflow-y: auto; border-radius: 16px; background: var(--float); box-shadow: 0 0 0 1px var(--line), 0 24px 60px -12px light-dark(rgb(16 28 25 / .3), rgb(0 0 0 / .8)); padding: 22px">
+<div style="display: flex; align-items: center; gap: 14px">
+<span class="cloth" style="flex-shrink: 0; width: 56px; height: 56px; border-radius: 14px; background: {{ sel.fabric }}"></span>
+<div style="flex: 1; min-width: 0"><h2 class="big" style="font-size: 22px; line-height: 1.2">Lot {{ sel.id }}</h2><p style="color: var(--muted)">{{ sel.garment }} for {{ sel.buyer }}</p></div>
+<button type="button" class="quiet" onClick="{{ close }}" aria-label="Close" style="align-self: flex-start; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: var(--muted)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"></path></svg></button>
+</div>
+
+<p style="margin-top: 26px; display: flex; align-items: baseline; gap: 8px; font-size: 16px; color: var(--muted)"><span class="big" style="font-size: 48px; line-height: 1; color: var(--ink)">{{ sel.count }}</span> of {{ sel.start }} pieces</p>
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-top: 16px">
+<sc-for list="{{ sel.track }}" as="k"><span style="height: 6px; border-radius: 3px; background: {{ k.color }}"></span></sc-for>
+</div>
+<p style="margin-top: 8px; font-size: 13px; color: var(--muted)">Now in {{ sel.stageName }}</p>
+<sc-if value="{{ sel.isShort }}">
+<p style="margin-top: 16px; padding: 11px 13px; border-radius: 11px; background: var(--shortbg); color: var(--short); font-weight: 600">{{ sel.shortText }}</p>
+</sc-if>
+
+<sc-if value="{{ sel.canMove }}">
+<div style="margin-top: 22px">
+<label for="count" style="display: block; font-weight: 550; margin-bottom: 8px">Pieces leaving {{ sel.stageName }}</label>
+<div style="display: flex; gap: 8px">
+<input id="count" type="number" min="0" inputmode="numeric" value="{{ draft }}" onChange="{{ setDraft }}" style="width: 96px; height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 12px; font-size: 16px; font-weight: 600; background: var(--well); box-shadow: inset 0 0 0 1px light-dark(#7d8986, #64706d)">
+<button type="button" class="go" onClick="{{ move }}" style="flex: 1; height: 44px; border-radius: 12px; font-weight: 600; text-align: center">Move to {{ sel.nextName }}</button>
+</div>
+<p role="status" style="margin-top: 9px; min-height: 19px; font-size: 13px; color: {{ hintInk }}">{{ hint }}</p>
+</div>
+</sc-if>
+
+<h3 style="margin: 22px 0 4px; font-size: 14px; font-weight: 550">History</h3>
+<ol style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{ sel.history }}" as="h">
+<li style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line)">
+<span><span style="display: block; font-weight: 550">{{ h.stage }}</span><span style="display: block; font-size: 13px; color: var(--muted)">{{ h.meta }}</span></span>
+<span style="text-align: right"><span style="display: block">{{ h.flow }}</span><span style="display: block; font-size: 13px; font-weight: 600; color: var(--short)">{{ h.lost }}</span></span>
+</li>
+</sc-for>
+</ol>
+</aside>
+</sc-if>
+</main>
+</div>
+</template>
+<script>
+/* Tiny helper that fills this mock-up with its sample data. Not part of the design: do not copy it. */
+class DCLogic { constructor(props) { this.props = props; } setState(next) { Object.assign(this.state, next); draw(); } }
+const look = (path, scope) => path.trim().split('.').reduce((v, k) => v?.[k], scope);
+const fill = (text, scope) => { const one = text.match(/^\{\{([^}]+)\}\}$/); return one ? look(one[1], scope) : text.replace(/\{\{([^}]+)\}\}/g, (_, p) => look(p, scope) ?? ''); };
+function build(node, scope, into) {
+  if (node.nodeType === 3) return into.append(String(fill(node.data, scope) ?? ''));
+  if (node.nodeType !== 1) return;
+  const name = node.localName, kids = (to, s) => node.childNodes.forEach((c) => build(c, s, to));
+  if (name === 'sc-if') return fill(node.getAttribute('value'), scope) ? kids(into, scope) : undefined;
+  if (name === 'sc-for') return fill(node.getAttribute('list'), scope).forEach((item) => kids(into, { ...scope, [node.getAttribute('as')]: item }));
+  const e = node.cloneNode(false);
+  for (const { name: a, value } of [...node.attributes]) {
+    const v = fill(value, scope);
+    if (a.startsWith('on')) { e.removeAttribute(a); e.addEventListener(a === 'onchange' ? 'input' : a.slice(2), v); }
+    else { e.setAttribute(a, String(v)); if (a === 'value') e.value = v; }
+  }
+  kids(e, scope); into.append(e);
+}
+let app;
+function draw() {
+  const root = document.getElementById('app'), was = document.activeElement?.id || document.activeElement?.getAttribute?.('aria-label');
+  const next = document.createDocumentFragment(), values = app.renderVals();
+  document.getElementById('screen').content.childNodes.forEach((n) => build(n, values, next));
+  root.replaceChildren(next);
+  if (was) [...root.querySelectorAll('[id],[aria-label]')].find((e) => e.id === was || e.getAttribute('aria-label') === was)?.focus();
+}
+
+/* The sample data and what the buttons do. */
+const STAGES = ['Cutting', 'Stitching', 'Washing', 'Quality check', 'Packing', 'Dispatch'];
+const FACTORIES = [
+  { id: 'marigold', name: 'Marigold Garments', city: 'Tiruppur', letter: 'M', tile: 'linear-gradient(#c97a1c, #a35a10)', owner: 'Meera', initial: 'M', leads: ['Ramesh', 'Farida', 'Suresh', 'Lata', 'Imran', 'Devi'] },
+  { id: 'kite', name: 'Kite Apparel', city: 'Ludhiana', letter: 'K', tile: 'linear-gradient(#5a6fd0, #3f51a8)', owner: 'Harpreet', initial: 'H', leads: ['Gurdeep', 'Simran', 'Manoj', 'Asha', 'Balwinder', 'Ritu'] }
+];
+const DAYS = ['24 Dec', '26 Dec', '27 Dec', '28 Dec', '29 Dec'];
+const BUYERS = { 'Harbor Basics': '#d99a3a', 'Nila Kids': '#d8648c', 'Oak and Thread': '#4f86d9', 'Sutra Home': '#8f7be0', 'Northwind Wool': '#4fa3a0', 'Pebble Junior': '#c8a23c', 'Tarn Outdoor': '#6f93d6' };
+const CLOTH = {
+  denim: 'repeating-linear-gradient(120deg, #2f4a7d 0 2px, #45659f 2px 4px)',
+  stripe: 'repeating-linear-gradient(90deg, #f4f1ea 0 6px, #b8443a 6px 10px)',
+  check: 'repeating-linear-gradient(90deg, rgba(20,92,78,.6) 0 6px, transparent 6px 12px), repeating-linear-gradient(0deg, rgba(20,92,78,.6) 0 6px, transparent 6px 12px), #e6efe9',
+  mustard: 'repeating-linear-gradient(0deg, #cf942a 0 2px, #e0ac46 2px 4px)',
+  dots: 'radial-gradient(circle at 5px 5px, #ffffff 1.8px, transparent 2.3px) 0 0 / 10px 10px, #c9567c',
+  navy: 'repeating-linear-gradient(60deg, #26325c 0 2px, #354478 2px 4px)',
+  linen: 'repeating-linear-gradient(90deg, rgba(120,104,72,.25) 0 1px, transparent 1px 4px), repeating-linear-gradient(0deg, rgba(120,104,72,.25) 0 1px, transparent 1px 4px), #d9cfb8',
+  pin: 'repeating-linear-gradient(90deg, #6d97c2 0 1.5px, #edf3f9 1.5px 6px)'
+};
+const make = (f) => (id, garment, buyer, cloth, start, outs) => ({ id, factory: FACTORIES[f].id, garment, buyer, cloth, start, moves: outs.map((out, i) => ({ out, by: FACTORIES[f].leads[i], when: DAYS[i] })) });
+const lot = make(0), kite = make(1);
+class Component extends DCLogic {
+  state = {
+    picked: this.props.start || '', draft: this.props.start ? '480' : '', saved: '', tab: 'All lots', buyer: 'All buyers', query: '', scheme: 'dark', factory: 'marigold', menuOpen: !!this.props.menu,
+    lots: [
+      lot('106', 'Zip hoodie', 'Harbor Basics', 'mustard', 280, []),
+      lot('105', 'Kids frock', 'Nila Kids', 'dots', 240, []),
+      lot('104', 'Navy polo', 'Harbor Basics', 'navy', 500, []),
+      lot('103', 'Check shirt', 'Oak and Thread', 'check', 420, [420]),
+      lot('102', 'Striped tee', 'Nila Kids', 'stripe', 300, [300]),
+      lot('101', 'Denim shirt', 'Oak and Thread', 'denim', 500, [500, 480]),
+      lot('099', 'Pinstripe shirt', 'Harbor Basics', 'pin', 450, [450, 450]),
+      lot('098', 'Navy chinos', 'Oak and Thread', 'navy', 360, [360, 360, 360]),
+      lot('097', 'Linen kurta', 'Sutra Home', 'linen', 300, [300, 296, 296]),
+      lot('096', 'Mustard tee', 'Harbor Basics', 'mustard', 600, [600, 600, 600, 592]),
+      lot('095', 'Check pyjama', 'Sutra Home', 'check', 400, [400, 400, 400, 400]),
+      lot('093', 'Striped shirt', 'Nila Kids', 'stripe', 350, [350, 350, 350, 350, 350]),
+      lot('092', 'Denim skirt', 'Oak and Thread', 'denim', 220, [220, 220, 220, 220, 220]),
+      kite('214', 'Fleece jacket', 'Tarn Outdoor', 'navy', 260, []),
+      kite('213', 'Knit pullover', 'Northwind Wool', 'linen', 320, [320]),
+      kite('212', 'Dotted dress', 'Pebble Junior', 'dots', 180, [180]),
+      kite('211', 'Rib cardigan', 'Northwind Wool', 'mustard', 400, [400, 385]),
+      kite('209', 'Check flannel', 'Tarn Outdoor', 'check', 540, [540, 540, 540]),
+      kite('208', 'Pinstripe set', 'Pebble Junior', 'pin', 210, [210, 210, 207, 207]),
+      kite('205', 'Striped jersey', 'Pebble Junior', 'stripe', 300, [300, 300, 300, 300, 300])
+    ]
+  };
+  renderVals() {
+    const s = this.state, n = (x) => x.toLocaleString('en-IN'), sum = (a, k) => a.reduce((t, l) => t + l[k], 0);
+    const factory = FACTORIES.find((f) => f.id === s.factory), LEADS = factory.leads;
+    const view = s.lots.filter((l) => l.factory === s.factory).map((l) => {
+      const count = l.moves.length ? l.moves[l.moves.length - 1].out : l.start, short = l.start - count, selected = l.id === s.picked;
+      return {
+        ...l, stage: l.moves.length, count, short, isShort: short > 0, selected, fabric: CLOTH[l.cloth],
+        countText: count + ' pcs', ring: selected ? '2px solid var(--accent)' : 'none',
+        pick: () => this.setState({ picked: l.id, draft: String(count), saved: '' })
+      };
+    });
+    const q = s.query.trim().toLowerCase();
+    const seen = view.filter((l) => (s.buyer === 'All buyers' || l.buyer === s.buyer) && (s.tab !== 'Short' || l.isShort) && (s.tab !== 'Complete' || !l.isShort) && (!q || ('lot ' + l.id + ' ' + l.garment + ' ' + l.buyer).toLowerCase().includes(q)));
+    const columns = STAGES.map((name, i) => {
+      const lots = seen.filter((l) => l.stage === i);
+      return { name, lots, total: lots.length, empty: !lots.length, lead: LEADS[i], pieces: n(sum(lots, 'count')), pie: (i / 5 * 13.2) + ' 13.2' };
+    });
+    const floor = seen.filter((l) => l.stage < 5), sel = view.find((l) => l.id === s.picked);
+    const base = {
+      factory, menuOpen: s.menuOpen, toggleMenu: () => this.setState({ menuOpen: !s.menuOpen }),
+      menuKey: (e) => { if (e.key === 'Escape') this.setState({ menuOpen: false }); },
+      factories: FACTORIES.map((f) => ({ ...f, on: f.id === s.factory, total: s.lots.filter((l) => l.factory === f.id).length, pick: () => this.setState({ factory: f.id, menuOpen: false, picked: '', buyer: 'All buyers', query: '', tab: 'All lots', saved: '' }) })),
+      columns, scheme: s.scheme, isDark: s.scheme === 'dark', isLight: s.scheme === 'light',
+      darkLook: s.scheme === 'dark' ? 'raised' : 'quiet', lightLook: s.scheme === 'light' ? 'raised' : 'quiet',
+      goDark: () => this.setState({ scheme: 'dark' }), goLight: () => this.setState({ scheme: 'light' }),
+      query: s.query, setQuery: (e) => this.setState({ query: e.target.value }),
+      allLots: seen.length, floorLots: floor.length, sentLots: seen.length - floor.length, shortTotal: sum(seen, 'short'),
+      buyers: ['All buyers', ...Object.keys(BUYERS).filter((b) => view.some((l) => l.buyer === b))].map((name) => {
+        const on = s.buyer === name;
+        return { name, on, look: on ? 'raised' : 'quiet', ink: on ? 'var(--ink)' : 'var(--muted)', weight: on ? 600 : 400, color: BUYERS[name] || '#7f8b88', total: view.filter((l) => name === 'All buyers' || l.buyer === name).length, pick: () => this.setState({ buyer: name }) };
+      }),
+      tabs: ['All lots', 'Short', 'Complete'].map((name) => {
+        const key = name, on = s.tab === key;
+        return { name, on, look: on ? 'raised' : 'quiet', ink: on ? 'var(--accent)' : 'var(--muted)', pick: () => this.setState({ tab: key }) };
+      }),
+      open: !!sel, close: () => this.setState({ picked: '' }), draft: s.draft, setDraft: (e) => this.setState({ draft: e.target.value, saved: '' })
+    };
+    if (!sel) return { ...base, sel: { history: [], track: [] }, hint: '', hintInk: 'inherit', move: () => {} };
+    const low = (i) => (STAGES[i] || '').toLowerCase();
+    const history = sel.moves.map((m, i) => {
+      const into = i ? sel.moves[i - 1].out : sel.start, gap = into - m.out;
+      return { stage: STAGES[i], meta: m.by + ', ' + m.when, flow: into + ' in, ' + m.out + ' out', lost: gap ? gap + ' short' : '', gap, i };
+    });
+    const where = history.filter((h) => h.gap).map((h) => h.gap + ' went missing in ' + low(h.i)).join(', ');
+    const num = Number(s.draft), valid = s.draft !== '' && Number.isInteger(num) && num >= 0 && num <= sel.count, drop = sel.count - num;
+    let hint = sel.count + ' came in. Enter how many are leaving.', hintInk = 'var(--muted)';
+    if (s.saved) { hint = s.saved; hintInk = 'var(--accent)'; }
+    else if (!valid) { hint = 'Enter a whole number from 0 to ' + sel.count + '.'; hintInk = 'var(--short)'; }
+    else if (drop) { hint = 'This marks ' + drop + ' pieces short in ' + low(sel.stage) + '.'; hintInk = 'var(--short)'; }
+    return {
+      ...base, hint, hintInk,
+      move: () => {
+        if (!valid) return;
+        this.setState({ lots: s.lots.map((l) => l.id === sel.id ? { ...l, moves: [...l.moves, { out: num, by: LEADS[sel.stage], when: 'just now' }] } : l), draft: String(num), saved: 'Moved to ' + low(sel.stage + 1) + '.' });
+      },
+      sel: {
+        ...sel, stageName: low(sel.stage), nextName: low(sel.stage + 1), canMove: sel.stage < 5, shortText: where,
+        track: STAGES.map((_, i) => ({ color: i <= sel.stage ? (history[i] && history[i].gap ? 'var(--short)' : 'var(--accent)') : 'var(--line)' })),
+        history: history.length ? history.reverse() : [{ stage: 'Cutting', meta: LEADS[0] + ', in progress', flow: sel.start + ' planned', lost: '' }]
+      }
+    };
+  }
+}
+
+app = new Component({});
+draw();
+</script>
+</body>
+</html>

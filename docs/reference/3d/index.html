@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TrackYourLot factory view</title>
+<meta name="claude:search" content="An interactive 3D model of a small garment factory with six rooms: cutting, stitching, washing, quality check, packing and dispatch. Carts of folded cloth roll from room to room. You can turn the model, click a cart to see its lot and piece count, and move it on. Also called a 3D factory floor, isometric factory or digital twin demo. Sample data.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..700&display=swap">
+<style>
+:root{--ink:#f1f4f3;--muted:#a9b3b0;--accent:#6fdcc8;--short:#f7ab4a;--line:rgb(255 255 255/.1);--float:rgb(27 31 30/.94)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:#0f1111;color:var(--ink);font:15px/1.4 'Mona Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow:hidden;height:100vh;height:100dvh}
+body::before,body::after{content:'';position:absolute;z-index:1;left:0;right:0;height:110px;pointer-events:none;background:linear-gradient(rgb(15 17 17/.9),transparent)}body::after{top:auto;bottom:0;transform:scaleY(-1);height:90px}header,footer,aside{z-index:2}
+canvas{position:absolute;inset:0;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+h1,h2,p{margin:0}h1,h2,.num{font-stretch:112%;font-weight:640;letter-spacing:-.02em}
+button{font:inherit;color:inherit;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:9px}
+svg{flex:none;width:18px;height:18px}
+@media(hover:hover){button:not(:disabled):hover{outline:2px solid #ff8a1f;outline-offset:1px}}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.raised{background:linear-gradient(#303535,#262a2a);box-shadow:0 0 0 1px rgb(0 0 0/.6),inset 0 1px 0 rgb(255 255 255/.12),0 2px 6px rgb(0 0 0/.45);border-radius:12px}
+.go{background:linear-gradient(#158573,#0c6557);color:#fff;box-shadow:0 0 0 1px #08493f,inset 0 1px 0 rgb(255 255 255/.28),0 1px 3px rgb(0 0 0/.45);border-radius:12px;font-weight:600;height:46px;width:100%;margin-top:18px;justify-content:center}
+.go:disabled{filter:saturate(.3) brightness(.75);cursor:default}
+header{display:grid;grid-template-columns:auto 1fr;column-gap:14px;position:absolute;top:24px;left:28px;right:28px;pointer-events:none}
+h1{font-size:30px;line-height:1.1}
+#mark{grid-row:1/3;align-self:start;width:54px;height:54px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(#e09a35,#b8661a);color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255/.4),0 2px 6px rgb(0 0 0/.5)}#mark svg{width:32px;height:32px}
+header p{margin-top:5px;max-width:70%;color:var(--muted)}header b{color:var(--short);margin-left:8px;font-weight:600}
+#labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#labels>*{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
+.room{pointer-events:auto;padding:0 13px;height:36px;font-weight:600;font-size:14px}
+.room svg{color:var(--accent)}.room span{color:var(--muted);font-weight:400}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:8px;background:#f7ab4a;color:#2c1800;font-weight:650;font-size:13px}
+footer{position:absolute;left:28px;bottom:24px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;right:28px;pointer-events:none}
+footer button{pointer-events:auto;height:44px;padding:0 18px;font-weight:600}
+footer p{color:var(--muted);font-size:14px}
+aside{position:absolute;top:20px;right:20px;width:310px;max-width:calc(100% - 40px);max-height:calc(100% - 110px);overflow:auto;padding:20px;border-radius:18px;background:var(--float);box-shadow:0 0 0 1px var(--line),0 24px 60px -12px rgb(0 0 0/.8)}
+aside[hidden]{display:none}
+.top{display:flex;gap:12px;align-items:center}.top>div{flex:1}.top p,.sub{color:var(--muted)}
+.cloth{flex:none;width:48px;height:48px;border-radius:12px;box-shadow:inset 0 0 0 1px rgb(0 0 0/.22),inset 0 1px 0 rgb(255 255 255/.35)}
+.boss{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 7px;border-radius:8px;background:#ffd21f;color:#241d00;font-size:13px;font-weight:650}.boss svg{width:14px;height:14px}.vest{background:#ffd21f;color:#241d00}
+.point{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px 0 10px;border-radius:16px;font-weight:650;font-size:14px;background:#6fdcc8;color:#06302a}.point.end{background:#f1f4f3;color:#151a19}.point svg{width:16px;height:16px}
+.tag svg{width:14px;height:14px}
+.logo,.sign{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255/.35)}.sign{width:48px;height:48px;border-radius:12px;background:linear-gradient(#158573,#0c6557)}.sign svg{width:26px;height:26px}
+.buyer{display:flex;align-items:center;gap:10px;margin-top:16px}
+.x{justify-content:center;align-self:flex-start;width:36px;height:36px;border-radius:10px;background:none;color:var(--muted);font-size:20px;line-height:1}
+h2{font-size:20px;line-height:1.2}
+.num{font-size:42px;line-height:1;margin-right:6px;color:var(--ink)}
+.count{margin-top:20px;color:var(--muted)}
+.warn{display:flex;align-items:center;gap:9px;margin-top:14px;padding:10px 12px;border-radius:11px;background:rgb(247 171 74/.13);color:var(--short);font-weight:600}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px;margin-top:6px;border-radius:11px;background:none}
+.row .cloth{width:36px;height:36px;border-radius:9px}.row span:nth-child(2){flex:1}
+@media(max-width:640px){header{top:16px;left:16px;right:16px}h1{font-size:23px}#mark{width:46px;height:46px}header p{max-width:none}header b{display:block;margin:2px 0 0}footer{left:16px;right:16px;bottom:16px}.room{font-size:12px;height:32px;padding:0 9px}aside{top:auto;bottom:76px;right:16px;left:16px;width:auto;max-width:none;max-height:56%}.tag{font-size:12px;padding:2px 7px}.point{font-size:12px;height:28px}.boss{display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="labels"></div>
+<header><span id="mark" aria-hidden="true"></span><h1>Marigold Garments</h1><p><span id="sum">Loading the factory…</span><b id="short"></b></p></header>
+<aside id="panel" aria-live="polite" hidden></aside>
+<footer><button id="play" class="raised" type="button">Pause</button><button id="view" class="raised" type="button">Reset view</button><p>Drag to turn, scroll to zoom, click a cart or a room. Sample data.</p></footer>
+<script type="module" src="./factory.js"></script>
+</body>
+</html>
