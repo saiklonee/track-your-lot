@@ -1,6 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { GlideGroup } from './glide-group';
 
 type Theme = 'light' | 'dark';
 
@@ -60,9 +61,9 @@ export function ThemeSwitch() {
   return (
     <div className="flex items-center justify-between pr-1 pl-2.5">
       <span className="text-muted max-lg:hidden">Theme</span>
-      <div
-        role="group"
-        aria-label="Theme"
+      <GlideGroup
+        label="Theme"
+        pillClassName="rounded-[9px]"
         className="outlined flex gap-0.5 rounded-xl bg-col p-[3px]"
       >
         {choices.map(({ theme, label, icon }) => (
@@ -72,14 +73,14 @@ export function ThemeSwitch() {
             aria-label={label}
             aria-pressed={current === theme}
             onClick={() => setTheme(theme)}
-            className={`touch grid h-8 w-[38px] place-items-center rounded-[9px] ${current === theme ? 'raised' : 'quiet'}`}
+            className={`touch relative grid h-8 w-[38px] place-items-center rounded-[9px] ${current === theme ? '' : 'quiet'}`}
           >
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
               {icon}
             </svg>
           </button>
         ))}
-      </div>
+      </GlideGroup>
     </div>
   );
 }
