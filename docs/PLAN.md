@@ -265,6 +265,8 @@ if two supervisors press the button at the same moment?
 **Build**
 - The live database on Neon, on a different branch from `dev`, with migrations and sample data. The API and the web app on Vercel. Check the current
   Vercel docs for running Express, and use Neon's pooled connection.
+- Mark the live database, so that `npm run db:reset` refuses to touch it:
+  `alter database <name> set app.environment = 'live'`.
 - Let only the website call the API from a browser (CORS).
 - The request limits, and a page title, description and preview picture for shared links.
 - The README, in this order: one sentence and the live link, a picture, what it does, how it is built (a small
