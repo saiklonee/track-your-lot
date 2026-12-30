@@ -1,22 +1,24 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
 import { countTotals } from '@track-your-lot/shared';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { getBoard, getFactories } from '../lib/api';
 import { countPieces } from '../lib/describe-move';
 import { seconds } from '../lib/motion';
 import { filterLots, tabs, type Tab } from '../lib/filter-lots';
+import { useBoard } from '../lib/use-board';
+import { InSidebar } from './factory-frame';
 import { FloorColumns } from './floor-columns';
 import { GlideGroup, glideSeconds } from './glide-group';
 import { Icon } from './icon';
 import { Loading3D } from './loading-3d';
+import { LotForm } from './lot-form';
 import { LotPanel } from './lot-panel';
+import { LotSearch } from './lot-search';
 import { Loading, Problem } from './messages';
-import { Sidebar } from './sidebar';
 import { BoardSkeleton } from './skeletons';
+import { FactoryLogo } from './tiles';
 import { hasSeenTour, rememberTour, Tour } from './tour';
 
 // Three.js is large, so the browser gets it only when someone opens the 3D view.
@@ -53,14 +55,7 @@ function useAfterGlide(open: boolean) {
 }
 
 export function FactoryBoard({ factoryId }: { factoryId: string }) {
-  const factories = useQuery({
-    queryKey: ['factories'],
-    queryFn: getFactories,
-  });
-  const board = useQuery({
-    queryKey: ['board', factoryId],
-    queryFn: () => getBoard(factoryId),
-  });
+  const board = useBoard(factoryId);
 
   const [buyer, setBuyer] = useState('');
   const [tab, setTab] = useState<Tab>('All lots');
@@ -120,42 +115,61 @@ export function FactoryBoard({ factoryId }: { factoryId: string }) {
     document.getElementById('tour-button')?.focus();
   };
 
+  const [adding, setAdding] = useState(false);
+
   return (
-    <div className="flex min-h-dvh flex-col p-2 lg:flex-row">
-      <Sidebar
-        loading={board.isPending || factories.isPending}
-        factories={factories.data ?? []}
-        factory={factories.data?.find((f) => String(f.id) === factoryId)}
-        lots={lots}
-        buyer={buyer}
-        onBuyer={setBuyer}
-        search={search}
-        onSearch={setSearch}
-        onTour={startTour}
-      />
+    <>
+      <InSidebar place="top">
+        <button
+          type="button"
+          id="tour-button"
+          onClick={startTour}
+          aria-label="Tour"
+          data-tip="Take a short tour"
+          className="quiet touch tip relative grid size-8 place-items-center small:size-10 rounded-[9px] text-muted"
+        >
+          <Icon name="compass" size={18} />
+        </button>
+      </InSidebar>
+      <InSidebar place="middle">
+        <LotSearch
+          loading={board.isPending}
+          lots={lots}
+          buyer={buyer}
+          onBuyer={setBuyer}
+          search={search}
+          onSearch={setSearch}
+        />
+      </InSidebar>
 
       <main className="outlined relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-[18px] bg-panel px-4 pt-[26px] pb-4 lg:px-6 lg:pb-6">
         <header className="mb-[22px] flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-          <div>
-            <h1 className="big text-[28px] leading-[1.15]">Factory floor</h1>
-            {board.isPending && (
-              <span
-                aria-hidden="true"
-                className="skeleton mt-2.5 block h-3.5 w-64 rounded"
-              />
-            )}
-            {board.data && (
-              <p className="mt-1.5 text-[15px] text-muted">
-                {totals.lots} {totals.lots === 1 ? 'lot' : 'lots'}:{' '}
-                {totals.inProduction} in production, {totals.dispatched}{' '}
-                dispatched
-                {totals.piecesShort > 0 && (
-                  <span className="font-semibold text-short max-sm:block sm:ml-3.5">
-                    {countPieces(totals.piecesShort)} short
-                  </span>
-                )}
-              </p>
-            )}
+          <div className="flex items-center gap-4">
+            <FactoryLogo
+              factoryId={Number(factoryId)}
+              className="size-14 rounded-2xl"
+            />
+            <div>
+              <h1 className="big text-[28px] leading-[1.15]">Factory floor</h1>
+              {board.isPending && (
+                <span
+                  aria-hidden="true"
+                  className="skeleton mt-2.5 block h-3.5 w-64 rounded"
+                />
+              )}
+              {board.data && (
+                <p className="mt-1.5 text-[15px] text-muted">
+                  {totals.lots} {totals.lots === 1 ? 'lot' : 'lots'}:{' '}
+                  {totals.inProduction} in production, {totals.dispatched}{' '}
+                  dispatched
+                  {totals.piecesShort > 0 && (
+                    <span className="font-semibold text-short max-sm:block sm:ml-3.5">
+                      {countPieces(totals.piecesShort)} short
+                    </span>
+                  )}
+                </p>
+              )}
+            </div>
           </div>
           <div className="flex flex-wrap gap-3">
             <GlideGroup
@@ -195,6 +209,15 @@ export function FactoryBoard({ factoryId }: { factoryId: string }) {
                 ))}
               </GlideGroup>
             </div>
+            <button
+              type="button"
+              disabled={!board.data}
+              onClick={() => setAdding(true)}
+              className="go flex h-11 items-center gap-2 rounded-[14px] px-4 font-semibold"
+            >
+              <Icon name="plus" />
+              Add a lot
+            </button>
           </div>
         </header>
 
@@ -209,9 +232,9 @@ export function FactoryBoard({ factoryId }: { factoryId: string }) {
         {board.data && view === '3D' && !canStart3D && <Loading3D />}
         {board.data && view === '3D' && canStart3D && (
           <Factory3D
-            factoryName={board.data.factory.name}
+            factory={board.data.factory}
             lots={showing}
-            supervisors={board.data.supervisors}
+            stages={board.data.stages}
             chosenId={chosen?.id}
             onChoose={choose}
             onShowBoard={() => setView('Board')}
@@ -219,8 +242,9 @@ export function FactoryBoard({ factoryId }: { factoryId: string }) {
         )}
         {board.data && view === 'Board' && (
           <FloorColumns
+            factoryId={factoryId}
             lots={showing}
-            supervisors={board.data.supervisors}
+            stages={board.data.stages}
             chosenId={chosen?.id}
             onChoose={choose}
             onDrop={(lotId) => setChosen({ id: lotId, dropped: true })}
@@ -232,16 +256,19 @@ export function FactoryBoard({ factoryId }: { factoryId: string }) {
             key={`${chosenLot.id}-${chosen?.dropped}`}
             factoryId={factoryId}
             lot={chosenLot}
-            supervisor={board.data.supervisors[0]?.name}
+            stages={board.data.stages}
             dropped={chosen?.dropped ?? false}
             onClose={closePanel}
           />
         )}
       </main>
 
+      {board.data && adding && (
+        <LotForm board={board.data} onClose={() => setAdding(false)} />
+      )}
       {board.data && showTour && (
         <Tour onShowLot={showLotInTour} onClose={endTour} />
       )}
-    </div>
+    </>
   );
 }

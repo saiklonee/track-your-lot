@@ -37,13 +37,13 @@ const steps: Step[] = [
     text: 'A garment factory makes clothes in batches, called lots. This board shows where every lot is, and where pieces went missing. The factories, people and lots are made up.',
   },
   {
-    title: 'Six stages, left to right',
-    text: 'A lot starts in cutting and ends in dispatch. It moves one stage at a time and never goes back.',
+    title: 'Step by step, left to right',
+    text: 'A lot starts in cutting and ends in dispatch. It moves one step at a time and never goes back. Below each step is the supervisor who looks after it. Every factory can choose its own steps in the settings.',
     targets: ['[data-tour="columns"]'],
   },
   {
     title: 'One card is one lot',
-    text: 'The small picture is its fabric. Orange means one thing only: pieces are missing. "20 short" means that 20 pieces went in and never came out.',
+    text: 'The picture is the garment in its own fabric, and the logo is the company that ordered it. Orange means one thing only: pieces are missing. "20 short" means that 20 pieces went in and never came out.',
     targets: ['[data-short]', '[data-lot]'],
   },
   {
