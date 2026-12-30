@@ -2,6 +2,8 @@
 
 A production dashboard for garment factories: it shows where every lot of garments is, and in which stage pieces went missing.
 
+**Try it: [track-your-lot.vercel.app](https://track-your-lot.vercel.app)**
+
 ![The factory floor, with one lot open](docs/pictures/board.png)
 
 This is a portfolio project. The factories, people and lots are made up.
