@@ -14,8 +14,9 @@ if (!API_URL) {
 }
 
 const nextConfig: NextConfig = {
-  // Stops "next dev" from writing AGENTS.md into the repository.
+  // These two stop "next dev" from writing AGENTS.md into the repository.
   agentRules: false,
+  experimental: { agentUpgrade: false },
   transpilePackages: ['@track-your-lot/shared'],
   rewrites: async () => [
     { source: '/api/:path*', destination: `${API_URL}/api/:path*` },
