@@ -21,9 +21,10 @@ Build this in stages, in order. Stop after each one and wait for an OK.
 2. A supervisor moves a lot on and enters how many pieces are leaving.
 3. If fewer pieces leave than came in, the lot is marked short straight away.
 4. Every move is kept, so the owner can see in which stage the pieces went missing.
+5. The owner can add lots, people and stages. Factories do not all work in the same steps.
 
-**Not in this project:** login, invoices, real WhatsApp messages, a mobile app, different stages for each
-factory. The README says so. Without a login, the factory switcher separates the data but does not protect it.
+**Not in this project:** login, invoices, real WhatsApp messages, a mobile app. The README
+says so. Without a login, the factory switcher separates the data but does not protect it.
 
 ## Reference files
 
@@ -69,12 +70,23 @@ Use npm workspaces. `npm run dev` starts both apps, and `npm run check` runs lin
 
 ## Database
 
-Stages, in order: `cutting`, `stitching`, `washing`, `quality_check`, `packing`, `dispatch`.
-Make this a Postgres enum called `stage`.
+A factory starts with these stages, in order: `cutting`, `stitching`, `washing`, `quality_check`, `packing`,
+`dispatch`. It can add more, up to 10, and remove any of them except `dispatch`, which always stays the last.
 
-**factories**: `id`, `name`, `city`, `owner_name`
+**factories**: `id`, `name`, `city`
 
-**supervisors**: `factory_id`, `stage`, `name`. One for each factory and stage.
+**people**: `id`, `factory_id`, `name`, `role`, `face`. The role is `owner`, `manager`, `supervisor` or `worker`,
+and a factory has one owner. `face` is the name of a picture. A role says what someone does. There are no logins,
+so it does not limit what anyone can click.
+
+**stages**
+
+| Column | Meaning |
+|---|---|
+| `factory_id`, `key` | Primary key. The key never changes, so a stage can get a new name and keep its history |
+| `name`, `icon` | What the screen shows |
+| `position` | 1 for the first stage. Empty for a stage that was removed: old moves still need its name |
+| `supervisor_id` | Who looks after it. Always someone of the same factory |
 
 **lots**
 
@@ -100,7 +112,8 @@ Make this a Postgres enum called `stage`.
 | `moved_by` | The name of the supervisor of the stage it left. Saved as text, so old history stays right when a supervisor changes |
 | `created_at` | Time |
 
-Let the database guard the rules as well: `CHECK` for the piece counts, `CHECK` that `to_stage` is the very next stage, `UNIQUE (factory_id, lot_number)`,
+Let the database guard the rules as well: `CHECK` for the piece counts, a trigger that lets a lot go only to the very next stage of its factory
+(a `CHECK` can not look in another table), `UNIQUE (factory_id, lot_number)`,
 `UNIQUE (lot_id, from_stage)` so that a lot can leave a stage only once, foreign keys, and an index on
 `lots (factory_id, current_stage)`.
 
@@ -119,13 +132,20 @@ with a message that a supervisor understands.
 |---|---|
 | `GET /api/health` | Says that the API and the database answer |
 | `GET /api/factories` | All factories, with their number of lots |
-| `GET /api/factories/:factoryId/board` | The factory, its supervisors, its lots and the totals |
+| `GET /api/factories/:factoryId/board` | The factory, its people, its stages, its lots and the totals |
 | `GET /api/factories/:factoryId/lots/:lotId` | One lot with its history |
 | `POST /api/factories/:factoryId/lots/:lotId/moves` | Moves a lot to the next stage |
+| `POST /api/factories/:factoryId/lots` | Adds a lot, in the first stage |
+| `PUT /api/factories/:factoryId` | Changes the name and the city |
+| `POST /api/factories/:factoryId/people`, `PUT` and `DELETE .../people/:personId` | Adds, changes or removes a person |
+| `POST /api/factories/:factoryId/stages`, `PUT` and `DELETE .../stages/:key` | Adds, changes or removes a stage |
 | `POST /api/demo/reset` | Puts the sample data back |
 
 A move sends `{ "fromStage": "washing", "piecesOut": 472 }`. The server works out the next stage. `fromStage`
 is there so that a double click or an old page cannot move a lot twice.
+
+The five changes to a factory answer with the whole new board, so the page never shows half of a change. A stage that
+still has lots can not be removed, and a person who looks after a stage can not be removed.
 
 | Problem | Status | Code |
 |---|---|---|
@@ -142,7 +162,8 @@ How a move works, all in one transaction:
 4. Update `current_stage` and `current_pieces` of the lot.
 5. Commit. If anything fails, roll back.
 
-Anyone can open the demo and change it, so limit `POST` requests per visitor, and allow a reset at most once a
+Anyone can open the demo and change it, so limit all changes per visitor, allow at most 60 lots,
+40 people and 10 stages in a factory, and allow a reset at most once a
 minute.
 
 ---

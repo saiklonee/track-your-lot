@@ -8,14 +8,17 @@ This is a portfolio project. The factories, people and lots are made up.
 
 ## What it does
 
-A lot is one batch of garments. It moves through six stages: cutting, stitching, washing, quality check, packing and dispatch.
+A lot is one batch of garments. It moves through the stages of its factory: usually cutting, stitching, washing, quality check, packing and dispatch.
 
-- **The board** shows every lot in its stage, with the number of pieces and an orange "20 short" when pieces are missing.
+- **The board** shows every lot in its stage: the garment, the buyer, the number of pieces, and an orange "20 short" when pieces are missing.
 - **Moving a lot** asks how many pieces are leaving, and says what will happen before it happens: "This marks 8 pieces short in washing."
 - **Dragging a card** to the next column does the same.
 - **The 3D view** shows the same lots as carts in a small factory. When a lot moves, its cart rolls to the next room.
 - **A short tour** explains the board on the first visit.
 - **The history** of a lot shows who had it, what came in, what went out and where pieces were lost.
+- **Factory settings** add, change and remove stages, because factories do not all work in the same steps. The board and the 3D view follow.
+- **People** have a role, a face and a page with the lots in their stage.
+- **New lots** start in the first stage, with a drawing of the garment in its own fabric.
 - **A phone screen** lets a supervisor move a lot with four large keys.
 - Two factories, search, filters by buyer, a dark and a light theme, and full use by keyboard.
 
@@ -78,9 +81,9 @@ The tests cover two people moving one lot at the same time, a move that fails ha
 
 ## What is left out, and why
 
-- **Logins.** Anyone can open the demo and try it. Each visitor can send only a limited number of changes per minute, and anyone can put the sample data back. A real factory would need accounts.
+- **Logins.** Anyone can open the demo and try it. A role says what someone does, but does not limit what you can click. Each visitor can send only a limited number of changes per minute, and anyone can put the sample data back. A real factory would need accounts.
 - **Undo.** Lots only move forward. A real product would add a correction that stays in the history.
-- **Adding lots.** The sample lots are enough to show the idea.
+- **Moving stages around.** To change the order, remove a stage and add it in the right place. A lot that is already past a new stage does not go back.
 - **Live updates.** The board updates after your own moves and when you come back to the tab, but not at the moment someone else moves a lot.
 
 ## Credits

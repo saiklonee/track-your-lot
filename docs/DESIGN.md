@@ -96,6 +96,11 @@ Font: **Mona Sans** (Google Fonts, with the width axis). Fallback: `system-ui, s
 
 36px on a card (radius 9px), 56px in the panel (radius 14px). Draw them with CSS gradients, not image files. The exact
 gradients are in the `CLOTH` list in `board.html`: denim, stripe, check, mustard, dots, navy, linen and pin.
+
+The tile is not a plain piece of cloth: it is the garment itself, cut from that cloth, on a light background. A
+drawing in `lib/garments.ts` belongs to each kind (shirt, tee, polo, hoodie, dress, skirt, trousers and more), and the
+name of the garment decides which one. So a card says at once what is being made.
+
 Every tile has a thin dark edge and a light line on top:
 
 ```css
@@ -104,10 +109,10 @@ box-shadow: inset 0 0 0 1px rgb(0 0 0 / .22), inset 0 1px 0 rgb(255 255 255 / .3
 
 ## Parts
 
-**Column.** At the top: a ring, the stage and the number of lots. The ring fills up from cutting (empty) to dispatch
-(full). At the bottom: the supervisor and the total pieces. An empty column says "No lots here."
+**Column.** At the top: the icon of the stage, its name and the number of lots. At the bottom: the face and name of the
+supervisor, and the total pieces. The columns stand still, and only the lots inside them scroll. An empty column says "No lots here."
 
-**Lot card.** Fabric tile, "Lot 101", garment, then "480 pcs". Only if pieces are missing: a "20 short" tag on the
+**Lot card.** The garment, "Lot 101", what it is, the logo and name of the buyer, then "480 pcs". Only if pieces are missing: a "20 short" tag on the
 right. The chosen card has a 2px accent line around it. On hover it rises by 2px.
 
 **Totals.** "13 lots: 11 in production, 2 dispatched", and next to it "32 pieces short" in orange. The numbers always
@@ -123,10 +128,24 @@ stand in for the board, a lot and its history while they load.
 fabric and name, the large number "480 of 500 pieces", a progress line in six parts (orange where pieces went
 missing), the warning, the form, the history with the newest first.
 
-**Factory switcher.** At the top of the sidebar, with the first letter of the factory on its own colour. The menu opens
+**Factory switcher.** At the top of the sidebar, with the logo of the factory. The menu opens
 below it and marks the current one.
 
 **Buyers.** A list with the logo of each buyer and the number of lots. The chosen one is raised.
+
+**Pages.** Floor, People and Settings are one slider with three icons, each with a tooltip. A phone shows the words.
+The sidebar stays while the page next to it changes, so the slider glides without a jump.
+
+**People.** Everyone in the factory, by role, with a face. A person has a page with a large picture and the lots in
+their stage. The owner is also at the bottom of the sidebar.
+
+**Factory settings.** The building with the name and logo on it, the stages in order, and the name and city.
+
+**Forms.** They open over the page. Choices are buttons with a picture that are all in view, never a dropdown of the
+browser. The button says "Saving" with a turning circle until the answer is there. Removing asks first, in our own
+window.
+
+**Scrolling.** On a computer the page itself never scrolls, only the box that has too much in it, with a thin bar.
 
 **Small sidebar.** A button shrinks the sidebar to its icons and logos. The browser remembers it. Only then do the
 icons have tooltips. The buttons for the tour and the sidebar always have one, because they have no words.
@@ -142,19 +161,21 @@ bottom, where the thumb is.
 
 Use Lucide icons, 2px lines, in the text colour or the accent.
 
-| Stage | Icon | Buyer | Icon and colour |
+| Stage | Icon | Buyer | Colour of the logo |
 |---|---|---|---|
-| Cutting | `scissors` | Harbor Basics | `anchor` on `#c27a1e` |
-| Stitching | `spool` | Nila Kids | `moon-star` on `#c04c78` |
-| Washing | `washing-machine` | Oak and Thread | `tree-deciduous` on `#2f6fc4` |
-| Quality check | `clipboard-check` | Sutra Home | `house` on `#7560cf` |
-| Packing | `package` | | |
-| Dispatch | `truck` | | |
+| Cutting | `scissors` | Harbor Basics | `#c27a1e` |
+| Stitching | `spool` | Nila Kids | `#c04c78` |
+| Washing | `washing-machine` | Oak and Thread | `#2f6fc4` |
+| Quality check | `clipboard-check` | Sutra Home | `#7560cf` |
+| Packing | `package` | Northwind Wool | `#2f8481` |
+| Dispatch | `truck` | Pebble Junior | `#94751a` |
+| | | Tarn Outdoor | `#4a6db0` |
 
-The mock-ups show a ring for the stages and folders for the buyers. Keep the ring on the board. Use the stage icons in
-the lot panel and in the 3D view, and the buyer logos in the sidebar, the lot panel and on the carts. Kite Apparel's
-three buyers: Northwind Wool `wind` on `#2f8481`, Pebble Junior `toy-brick` on `#94751a`, Tarn Outdoor `mountain` on
-`#4a6db0`.
+A company has a logo: one bold white shape on its own colour, drawn for this project in `lib/looks.ts`. A person has a
+round face from `lib/faces.ts`. Everything else has a plain icon. That way "All buyers" does not look like one more
+company. A buyer without a logo gets a plain tag.
+
+The mock-ups show a ring for the stages and folders for the buyers. The icons and logos above replace both.
 
 ## Words
 
