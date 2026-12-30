@@ -11,18 +11,21 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@react-three/fiber": "9.8.2",
     "@tanstack/react-query": "5.109.0",
     "@track-your-lot/shared": "*",
     "gsap": "3.15.1",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "@types/three": "0.188.0",
     "tailwindcss": "4.3.5",
     "vitest": "5.1.2"
   }
