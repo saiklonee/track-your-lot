@@ -2,7 +2,6 @@
   {
     "name": "Marigold Garments",
     "city": "Tiruppur",
-    "owner": "Meera",
     "supervisors": {
       "cutting": "Ramesh",
       "stitching": "Farida",
@@ -11,6 +10,58 @@
       "packing": "Imran",
       "dispatch": "Devi"
     },
+    "people": [
+      {
+        "name": "Meera",
+        "role": "owner",
+        "face": "coffee"
+      },
+      {
+        "name": "Kavya",
+        "role": "manager",
+        "face": "bob"
+      },
+      {
+        "name": "Ramesh",
+        "role": "supervisor",
+        "face": "cap"
+      },
+      {
+        "name": "Farida",
+        "role": "supervisor",
+        "face": "scarf"
+      },
+      {
+        "name": "Suresh",
+        "role": "supervisor",
+        "face": "beard"
+      },
+      {
+        "name": "Lata",
+        "role": "supervisor",
+        "face": "bun"
+      },
+      {
+        "name": "Imran",
+        "role": "supervisor",
+        "face": "glasses"
+      },
+      {
+        "name": "Devi",
+        "role": "supervisor",
+        "face": "braid"
+      },
+      {
+        "name": "Arun",
+        "role": "worker",
+        "face": "curls"
+      },
+      {
+        "name": "Selvi",
+        "role": "worker",
+        "face": "braid"
+      }
+    ],
     "lots": [
       {
         "lotNumber": "106",
@@ -121,7 +172,6 @@
   {
     "name": "Kite Apparel",
     "city": "Ludhiana",
-    "owner": "Harpreet",
     "supervisors": {
       "cutting": "Gurdeep",
       "stitching": "Simran",
@@ -130,6 +180,53 @@
       "packing": "Balwinder",
       "dispatch": "Ritu"
     },
+    "people": [
+      {
+        "name": "Harpreet",
+        "role": "owner",
+        "face": "grey"
+      },
+      {
+        "name": "Neha",
+        "role": "manager",
+        "face": "bun"
+      },
+      {
+        "name": "Gurdeep",
+        "role": "supervisor",
+        "face": "turban"
+      },
+      {
+        "name": "Simran",
+        "role": "supervisor",
+        "face": "bob"
+      },
+      {
+        "name": "Manoj",
+        "role": "supervisor",
+        "face": "cap"
+      },
+      {
+        "name": "Asha",
+        "role": "supervisor",
+        "face": "glasses"
+      },
+      {
+        "name": "Balwinder",
+        "role": "supervisor",
+        "face": "beard"
+      },
+      {
+        "name": "Ritu",
+        "role": "supervisor",
+        "face": "curls"
+      },
+      {
+        "name": "Kiran",
+        "role": "worker",
+        "face": "scarf"
+      }
+    ],
     "lots": [
       {
         "lotNumber": "214",

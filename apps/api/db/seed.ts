@@ -1,4 +1,3 @@
-import { stages } from '@track-your-lot/shared';
 import type { ClientBase } from 'pg';
 import factories from './seed.json' with { type: 'json' };
 
@@ -10,11 +9,12 @@ function workday(daysAgo: number, minutes: number) {
   return time;
 }
 
-/** Turns seed.json into rows for the four tables. The ids are always the same. */
+/** Turns seed.json into rows for the tables. The ids are always the same. */
 function sampleRows() {
   const rows = {
     factories: [] as object[],
-    supervisors: [] as object[],
+    people: [] as { id: number; name: string; factory_id: number }[],
+    stages: [] as object[],
     lots: [] as object[],
     moves: [] as object[],
   };
@@ -25,12 +25,26 @@ function sampleRows() {
       id: factoryId,
       name: factory.name,
       city: factory.city,
-      owner_name: factory.owner,
     });
-    for (const stage of stages) {
-      const name = factory.supervisors[stage];
-      rows.supervisors.push({ factory_id: factoryId, stage, name });
+    for (const person of factory.people) {
+      const id = rows.people.length + 1;
+      rows.people.push({ id, factory_id: factoryId, ...person });
     }
+    const stages = Object.keys(factory.supervisors);
+    const supervisors = Object.values(factory.supervisors);
+    stages.forEach((key, i) => {
+      const supervisor = rows.people.find(
+        (p) => p.factory_id === factoryId && p.name === supervisors[i],
+      );
+      rows.stages.push({
+        factory_id: factoryId,
+        key,
+        name: key.replace('_', ' '),
+        icon: key,
+        position: i + 1,
+        supervisor_id: supervisor!.id,
+      });
+    });
 
     for (const lot of factory.lots) {
       const lotId = rows.lots.length + 1;
@@ -45,7 +59,7 @@ function sampleRows() {
           to_stage: stages[i + 1],
           pieces_in: pieces,
           pieces_out: piecesOut,
-          moved_by: factory.supervisors[stages[i]!],
+          moved_by: supervisors[i],
           created_at: workday(finished.length - i, minutes),
         });
         pieces = piecesOut;
@@ -81,8 +95,12 @@ export async function seed(client: ClientBase) {
     [JSON.stringify(rows.factories)],
   );
   await client.query(
-    'insert into supervisors select * from jsonb_populate_recordset(null::supervisors, $1)',
-    [JSON.stringify(rows.supervisors)],
+    'insert into people select * from jsonb_populate_recordset(null::people, $1)',
+    [JSON.stringify(rows.people)],
+  );
+  await client.query(
+    'insert into stages select * from jsonb_populate_recordset(null::stages, $1)',
+    [JSON.stringify(rows.stages)],
   );
   await client.query(
     'insert into lots select * from jsonb_populate_recordset(null::lots, $1)',
@@ -97,6 +115,7 @@ export async function seed(client: ClientBase) {
   // The ids above were chosen here, so tell Postgres where to continue counting.
   await client.query(
     `select setval(pg_get_serial_sequence('factories', 'id'), (select max(id) from factories)),
+            setval(pg_get_serial_sequence('people', 'id'), (select max(id) from people)),
             setval(pg_get_serial_sequence('lots', 'id'), (select max(id) from lots))`,
   );
 }
@@ -104,7 +123,7 @@ export async function seed(client: ClientBase) {
 /** Deletes everything and puts the sample data back. Call it inside a transaction. */
 export async function reset(client: ClientBase) {
   await client.query(
-    'truncate factories, supervisors, lots, moves restart identity',
+    'truncate factories, people, stages, lots, moves restart identity',
   );
   await seed(client);
 }
