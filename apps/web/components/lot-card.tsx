@@ -14,10 +14,11 @@ export function LotCard({
   return (
     <button
       type="button"
+      data-short={short > 0 || undefined}
       id={`lot-${lot.id}`}
       aria-pressed={chosen}
       onClick={onChoose}
-      className={`raised lift block rounded-[13px] p-[11px] ${chosen ? 'outline-2 outline-offset-0 outline-accent' : ''}`}
+      className={`raised lift block w-full rounded-[13px] p-[11px] ${chosen ? 'outline-2 outline-offset-0 outline-accent' : ''}`}
     >
       <span className="flex items-center gap-2.5">
         <ClothTile fabric={lot.fabric} className="size-9 rounded-[9px]" />

@@ -1,7 +1,12 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { nextStage, stageName, type Lot } from '@track-your-lot/shared';
+import {
+  nextStage,
+  piecesShort,
+  stageName,
+  type Lot,
+} from '@track-your-lot/shared';
 import { useEffect, useRef, useState } from 'react';
 import { ApiProblem, getLot } from '../lib/api';
 import { describeMove } from '../lib/describe-move';
@@ -14,17 +19,21 @@ import {
   StageTrack,
 } from './lot-details';
 import { Loading, Problem } from './messages';
+import { HistorySkeleton } from './skeletons';
 import { ClothTile } from './tiles';
 
 export function LotPanel({
   factoryId,
   lot,
   supervisor,
+  dropped,
   onClose,
 }: {
   factoryId: string;
   lot: Lot;
   supervisor?: string;
+  /** The lot was dropped on the next stage, so ask for the pieces at once. */
+  dropped: boolean;
   onClose: () => void;
 }) {
   const lotId = String(lot.id);
@@ -35,7 +44,11 @@ export function LotPanel({
   const history = detail.data?.history ?? [];
 
   const panel = useRef<HTMLElement>(null);
-  useEffect(() => panel.current?.focus(), []);
+  useEffect(() => {
+    const pieces = panel.current?.querySelector('input');
+    if (dropped && pieces) pieces.select();
+    else panel.current?.focus();
+  }, [dropped]);
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !event.defaultPrevented) onClose();
@@ -48,6 +61,7 @@ export function LotPanel({
     <aside
       ref={panel}
       tabIndex={-1}
+      data-tour="panel"
       aria-label={`Lot ${lot.lotNumber}`}
       className="drawer floating inset-y-3 right-3 z-10 w-[372px] max-w-[calc(100%-24px)] overflow-y-auto rounded-2xl p-[22px] outline-none max-lg:fixed lg:absolute"
     >
@@ -89,11 +103,22 @@ export function LotPanel({
         <Icon name={lot.currentStage} size={14} />
         Now in {stageName(lot.currentStage)}
       </p>
+      {detail.isPending && piecesShort(lot) > 0 && (
+        // Keeps the place of the warning, so the form does not jump.
+        <span
+          aria-hidden="true"
+          className="skeleton mt-4 block h-[42px] rounded-[11px]"
+        />
+      )}
       <MissingPieces history={history} />
 
       <MoveForm factoryId={factoryId} lot={lot} />
 
-      {detail.isPending && <Loading what="the history" />}
+      {detail.isPending && (
+        <Loading what="the history">
+          <HistorySkeleton />
+        </Loading>
+      )}
       {detail.isError && !detail.data && (
         <Problem error={detail.error} onRetry={() => detail.refetch()} />
       )}
