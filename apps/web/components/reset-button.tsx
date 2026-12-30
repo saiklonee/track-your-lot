@@ -1,7 +1,9 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { resetDemo } from '../lib/api';
+import { Confirm } from './confirm';
 import { Icon } from './icon';
 
 export function ResetButton() {
@@ -11,31 +13,41 @@ export function ResetButton() {
     onSuccess: () => queryClient.invalidateQueries(),
   });
 
+  const [asking, setAsking] = useState(false);
+
   return (
     <div>
       <button
         type="button"
-        disabled={reset.isPending}
         onClick={() => {
-          if (window.confirm('Put all sample lots back, for everyone?')) {
-            reset.mutate();
-          }
+          reset.reset();
+          setAsking(true);
         }}
         data-tip="Reset demo data"
-        className="quiet touch tip tip-small relative flex h-10 w-full items-center whitespace-nowrap gap-[11px] rounded-[11px] px-[11px] text-muted small:justify-center small:px-0"
+        className="quiet touch tip tip-small relative flex h-10 w-full items-center whitespace-nowrap gap-[11px] rounded-[11px] px-[11px] text-muted small:mx-auto small:size-10 small:justify-center small:px-0"
       >
         <Icon name="reset" />
-        <span className="small:sr-only">
-          {reset.isPending ? 'Putting the lots back' : 'Reset demo data'}
-        </span>
+        <span className="small:sr-only">Reset demo data</span>
       </button>
       <p
         role="status"
         className="px-[11px] text-[13px] text-muted small:sr-only"
       >
-        {reset.error?.message ??
-          (reset.isSuccess && 'The sample lots are back.')}
+        {reset.isSuccess && 'The sample is back.'}
       </p>
+      {asking && (
+        <Confirm
+          title="Put the sample back?"
+          text="All lots, people and steps become the sample again, for everyone who uses this demo."
+          action="Put it back"
+          busy="Putting back"
+          mutation={reset}
+          onConfirm={() =>
+            reset.mutate(undefined, { onSuccess: () => setAsking(false) })
+          }
+          onClose={() => setAsking(false)}
+        />
+      )}
     </div>
   );
 }
