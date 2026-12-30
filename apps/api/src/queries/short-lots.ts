@@ -1,18 +1,17 @@
-import type { Stage } from '@track-your-lot/shared';
 import type { ClientBase, Pool } from 'pg';
 
 /** One loss: a lot, and a stage in which some of its pieces went missing. */
 export interface ShortLot {
   lot_id: number;
   lot_number: string;
-  stage: Stage;
+  stage: string;
   pieces_short: number;
 }
 
 /**
  * Lists the lots of one factory that are short, with the stage where the pieces
  * went missing. A lot that lost pieces in two stages gives two rows.
- * Sorted by lot number, then by stage.
+ * Sorted by lot number, then by the order of the moves.
  */
 export async function listShortLots(
   db: Pool | ClientBase,
@@ -29,7 +28,7 @@ export async function listShortLots(
     join lots on lots.id = moves.lot_id
     where lots.factory_id = $1
       and moves.pieces_out < moves.pieces_in
-    order by lots.lot_number, moves.from_stage`;
+    order by lots.lot_number, moves.id`;
 
   const { rows } = await db.query<ShortLot>(sql, [factoryId]);
   return rows;

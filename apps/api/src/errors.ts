@@ -16,6 +16,10 @@ export const factoryNotFound = () =>
   new ApiError(404, 'FACTORY_NOT_FOUND', 'This factory does not exist.');
 export const lotNotFound = () =>
   new ApiError(404, 'LOT_NOT_FOUND', 'This lot is not in this factory.');
+export const lotNumberTaken = (lotNumber: string) =>
+  new ApiError(409, 'LOT_NUMBER_TAKEN', `There is already a Lot ${lotNumber}.`);
+export const tooManyLots = (most: number) =>
+  new ApiError(409, 'TOO_MANY_LOTS', `The demo keeps ${most} lots here.`);
 export const lotAlreadyMoved = () =>
   new ApiError(
     409,
@@ -34,6 +38,40 @@ export const piecesTooHigh = (piecesIn: number) =>
     'PIECES_TOO_HIGH',
     `Only ${piecesIn} pieces came in, so no more than ${piecesIn} can leave.`,
   );
+export const stageNotFound = () =>
+  new ApiError(404, 'STAGE_NOT_FOUND', 'This step is not in this factory.');
+export const stageHasLots = () =>
+  new ApiError(
+    409,
+    'STAGE_HAS_LOTS',
+    'There are lots in this step. Move them on first.',
+  );
+export const stageMustStay = () =>
+  new ApiError(
+    409,
+    'STAGE_MUST_STAY',
+    'A factory needs dispatch, and at least one step before it.',
+  );
+export const tooManyStages = (most: number) =>
+  new ApiError(409, 'TOO_MANY_STAGES', `A factory can have ${most} steps.`);
+export const nameTaken = (name: string) =>
+  new ApiError(409, 'NAME_TAKEN', `There is already a step called ${name}.`);
+export const personNotFound = () =>
+  new ApiError(404, 'PERSON_NOT_FOUND', 'This person is not in this factory.');
+export const personIsBusy = () =>
+  new ApiError(
+    409,
+    'PERSON_IS_BUSY',
+    'This person looks after a step. Give the step to someone else first.',
+  );
+export const ownerMustStay = () =>
+  new ApiError(
+    409,
+    'OWNER_MUST_STAY',
+    'A factory has exactly one owner, and that can not change here.',
+  );
+export const tooManyPeople = (most: number) =>
+  new ApiError(409, 'TOO_MANY_PEOPLE', `The demo keeps ${most} people here.`);
 export const tooManyRequests = () =>
   new ApiError(
     429,

@@ -1,14 +1,14 @@
 import { nextStage, type MoveRequest } from '@track-your-lot/shared';
 import type { Pool } from 'pg';
 import {
-  factoryNotFound,
   lotAlreadyMoved,
   lotDispatched,
   lotNotFound,
   piecesTooHigh,
 } from '../errors.ts';
-import { findSupervisor } from '../queries/factories.ts';
+import { lockFactory } from '../queries/factories.ts';
 import { insertMove, lockLot, updateLot } from '../queries/lots.ts';
+import { listStages } from '../queries/stages.ts';
 import { inTransaction } from '../transaction.ts';
 
 /** Moves a lot to the next stage. The move and the lot are saved together, or not at all. */
@@ -19,6 +19,8 @@ export async function moveLot(
   { fromStage, piecesOut }: MoveRequest,
 ) {
   await inTransaction(pool, async (client) => {
+    // Nobody can change the stages of the factory while a lot is moving.
+    await lockFactory(client, factoryId, 'share');
     // From here until the end, a second move of this lot has to wait.
     const lot = await lockLot(client, factoryId, lotId);
     if (!lot) throw lotNotFound();
@@ -26,23 +28,22 @@ export async function moveLot(
     // The person was looking at an old page, or pressed the button twice.
     if (lot.currentStage !== fromStage) throw lotAlreadyMoved();
 
-    const toStage = nextStage(fromStage);
+    const stages = await listStages(client, factoryId);
+    const toStage = nextStage(stages, fromStage);
     if (!toStage) throw lotDispatched();
 
     const piecesIn = lot.currentPieces;
     if (piecesOut > piecesIn) throw piecesTooHigh(piecesIn);
 
-    const movedBy = await findSupervisor(client, factoryId, fromStage);
-    if (!movedBy) throw factoryNotFound();
-
     await insertMove(client, {
       lotId,
       fromStage,
-      toStage,
+      toStage: toStage.key,
       piecesIn,
       piecesOut,
-      movedBy,
+      // The name, so the history stays right when someone else takes over.
+      movedBy: stages.find((stage) => stage.key === fromStage)!.supervisor.name,
     });
-    await updateLot(client, factoryId, lotId, toStage, piecesOut);
+    await updateLot(client, factoryId, lotId, toStage.key, piecesOut);
   });
 }
