@@ -1,15 +1,9 @@
 'use client';
 
-import {
-  nextStage,
-  stageName,
-  stages,
-  type Board,
-  type Lot,
-  type Stage,
-} from '@track-your-lot/shared';
+import { nextStage, type Lot, type Stage } from '@track-your-lot/shared';
 import gsap from 'gsap';
 import { Draggable } from 'gsap/Draggable';
+import Link from 'next/link';
 import {
   useEffect,
   useEffectEvent,
@@ -18,26 +12,30 @@ import {
   useState,
 } from 'react';
 import { seconds } from '../lib/motion';
+import { Face } from './face';
+import { Icon } from './icon';
 import { LotCard } from './lot-card';
-import { StageRing } from './tiles';
 
 gsap.registerPlugin(Draggable);
 
 /** Where a dragged lot may go, and whether it is there now. */
 interface Drop {
-  stage: Stage;
+  /** The key of the stage. */
+  stage: string;
   over: boolean;
 }
 
 export function FloorColumns({
+  factoryId,
   lots,
-  supervisors,
+  stages,
   chosenId,
   onChoose,
   onDrop,
 }: {
+  factoryId: string;
   lots: Lot[];
-  supervisors: Board['supervisors'];
+  stages: Stage[];
   chosenId: number | undefined;
   onChoose: (lotId: number) => void;
   onDrop: (lotId: number) => void;
@@ -46,65 +44,112 @@ export function FloorColumns({
   const [drop, setDrop] = useState<Drop>();
   useGlidingCards(grid);
 
-  return (
-    <div className="-mx-1 grid min-h-0 flex-1 overflow-x-auto px-1">
-      <div
-        ref={grid}
-        data-tour="columns"
-        className="relative grid min-w-[1060px] grid-cols-6 gap-2.5"
-      >
-        {stages.map((stage, step) => {
-          const inStage = lots.filter((lot) => lot.currentStage === stage);
-          const pieces = inStage.reduce((sum, l) => sum + l.currentPieces, 0);
-          const supervisor = supervisors.find((s) => s.stage === stage);
-          const isTarget = drop?.stage === stage;
-          let edge = 'outlined';
-          if (isTarget) edge = 'outline-2 -outline-offset-2 outline-accent';
-          if (isTarget && !drop.over) edge += ' outline-dashed';
+  const inStage = (key: string) => lots.filter((l) => l.currentStage === key);
+  const countIn = (key: string) =>
+    inStage(key).reduce((sum, lot) => sum + lot.currentPieces, 0);
 
-          return (
-            <section
-              key={stage}
-              data-stage={stage}
-              aria-label={stageName(stage)}
-              className={`flex flex-col rounded-2xl bg-col px-2 pb-2 ${edge}`}
+  // The frames, the names, the lots and the people are four grids with the same
+  // columns. That way only the lots scroll, and a card can glide between columns.
+  const columns = {
+    gridTemplateColumns: `repeat(${stages.length}, minmax(0, 1fr))`,
+  };
+
+  return (
+    <div className="-mx-1 flex min-h-0 flex-1 overflow-x-auto overflow-y-hidden px-1 lg:-mr-2.5 lg:pr-2.5">
+      <div
+        data-tour="columns"
+        className="relative flex flex-1 flex-col"
+        style={{ minWidth: stages.length * 180 - 10 }}
+      >
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 grid gap-2.5"
+          style={columns}
+        >
+          {stages.map(({ key }) => {
+            let edge = 'outlined';
+            if (drop?.stage === key) {
+              edge = 'outline-2 -outline-offset-2 outline-accent';
+              if (!drop.over) edge += ' outline-dashed';
+            }
+            return <div key={key} className={`rounded-2xl bg-col ${edge}`} />;
+          })}
+        </div>
+
+        <div className="relative grid gap-2.5" style={columns}>
+          {stages.map(({ key, name, icon }) => (
+            <h2
+              key={key}
+              className="flex h-[43px] min-w-0 items-center gap-2 px-3.5 font-[550]"
             >
-              <h2 className="flex h-[46px] items-center gap-2 px-1.5 font-[550]">
-                <StageRing step={step} />
-                <span className="first-letter:uppercase">
-                  {stageName(stage)}
-                </span>
-                <span className="font-normal text-muted">{inStage.length}</span>
-              </h2>
-              <div className="flex min-h-[120px] flex-1 flex-col gap-2">
-                {inStage.map((lot) => (
-                  <DraggableCard
-                    key={lot.id}
-                    lot={lot}
-                    chosen={lot.id === chosenId}
-                    onChoose={() => onChoose(lot.id)}
-                    onDrag={setDrop}
-                    onDrop={() => onDrop(lot.id)}
-                  />
-                ))}
-                {inStage.length === 0 && !isTarget && (
-                  <p className="px-2 py-[22px] text-center text-[13px] text-muted">
-                    No lots here.
-                  </p>
-                )}
-                {isTarget && (
-                  <p className="px-2 py-[22px] text-center text-[13px] font-semibold text-accent">
-                    Drop it here
-                  </p>
-                )}
-              </div>
-              <div className="outlined mt-2.5 flex h-[42px] items-center justify-between rounded-[11px] bg-well px-3 text-[13px] text-muted">
-                <span>{supervisor?.name}</span>
-                <span>{pieces.toLocaleString('en-IN')} pcs</span>
-              </div>
+              <span className="text-accent">
+                <Icon name={icon} size={18} />
+              </span>
+              <span className="truncate first-letter:uppercase">{name}</span>
+              <span className="font-normal text-muted">
+                {inStage(key).length}
+              </span>
+            </h2>
+          ))}
+        </div>
+
+        {/* The scrollbar stands to the right of the columns, not in the last one. */}
+        <div
+          ref={grid}
+          className="relative grid min-h-0 flex-1 gap-2.5 pt-[3px] pb-1 lg:-mr-2.5 lg:overflow-x-hidden lg:overflow-y-auto lg:[scrollbar-gutter:stable]"
+          style={columns}
+        >
+          {stages.map(({ key, name }) => (
+            <section
+              key={key}
+              data-stage={key}
+              aria-label={name}
+              className="flex min-h-[120px] min-w-0 flex-col gap-2 px-2"
+            >
+              {inStage(key).map((lot) => (
+                <DraggableCard
+                  key={lot.id}
+                  lot={lot}
+                  next={nextStage(stages, key)?.key}
+                  chosen={lot.id === chosenId}
+                  onChoose={() => onChoose(lot.id)}
+                  onDrag={setDrop}
+                  onDrop={() => onDrop(lot.id)}
+                />
+              ))}
+              {inStage(key).length === 0 && drop?.stage !== key && (
+                <p className="px-2 py-[22px] text-center text-[13px] text-muted">
+                  No lots here.
+                </p>
+              )}
+              {drop?.stage === key && (
+                <p className="px-2 py-[22px] text-center text-[13px] font-semibold text-accent">
+                  Drop it here
+                </p>
+              )}
             </section>
-          );
-        })}
+          ))}
+        </div>
+
+        <div className="relative grid gap-2.5 pt-1.5 pb-2" style={columns}>
+          {stages.map(({ key, supervisor }) => (
+            <Link
+              key={key}
+              href={`/factories/${factoryId}/people/${supervisor.id}`}
+              className="outlined lift mx-2 flex h-[50px] shrink-0 items-center gap-2 rounded-[12px] bg-well px-2 text-[13px]"
+            >
+              <Face face={supervisor.face} size={34} />
+              <span className="min-w-0 leading-[1.3]">
+                <span className="block truncate font-semibold">
+                  {supervisor.name}
+                </span>
+                <span className="block text-muted">
+                  {countIn(key).toLocaleString('en-IN')} pcs
+                </span>
+              </span>
+            </Link>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -171,7 +216,8 @@ function useGlidingCards(grid: React.RefObject<HTMLDivElement | null>) {
   });
 
   // A new window size moves every card. Remember that, but do not animate it.
-  useEffect(() => {
+  // A layout effect stops in time when the board goes away. An effect is too late.
+  useLayoutEffect(() => {
     const observer = new ResizeObserver(() => measure());
     observer.observe(grid.current!);
     return () => observer.disconnect();
@@ -181,12 +227,15 @@ function useGlidingCards(grid: React.RefObject<HTMLDivElement | null>) {
 
 function DraggableCard({
   lot,
+  next,
   chosen,
   onChoose,
   onDrag,
   onDrop,
 }: {
   lot: Lot;
+  /** The key of the only stage it may go to. */
+  next: string | undefined;
   chosen: boolean;
   onChoose: () => void;
   onDrag: (drop: Drop | undefined) => void;
@@ -194,7 +243,6 @@ function DraggableCard({
 }) {
   const card = useRef<HTMLDivElement>(null);
   const drag = useRef<Draggable>(null);
-  const next = nextStage(lot.currentStage);
   const report = useEffectEvent(onDrag);
   const dropped = useEffectEvent(onDrop);
 
@@ -210,7 +258,6 @@ function DraggableCard({
     const [draggable] = Draggable.create(element, {
       dragClickables: true,
       minimumMovement: 6,
-      autoScroll: 1,
       cursor: 'grab',
       activeCursor: 'grabbing',
       onDragStart: () => report({ stage: next, over: false }),

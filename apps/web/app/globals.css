@@ -10,6 +10,7 @@
   --col: light-dark(rgb(16 28 25 / 0.045), rgb(255 255 255 / 0.045));
   --line: light-dark(rgb(16 28 25 / 0.11), rgb(255 255 255 / 0.085));
   --ink: light-dark(#151a19, #f1f4f3);
+  --scrollbar: light-dark(rgb(16 28 25 / 0.28), rgb(255 255 255 / 0.2));
   --muted: light-dark(#56615e, #a0aaa7);
   --accent: light-dark(#0b55c4, #8bb8ff);
   --short: light-dark(#8f4700, #f7ab4a);
@@ -109,11 +110,12 @@
     filter: saturate(0.4) brightness(0.8);
   }
 
-  .cloth {
+  /* Light in both themes, like a product photo, so that a dark fabric stands out. */
+  .garment-tile {
+    background: linear-gradient(#f0f3f2, #cdd5d2);
     box-shadow:
-      inset 0 0 0 1px rgb(0 0 0 / 0.22),
-      inset 0 1px 0 rgb(255 255 255 / 0.35),
-      0 1px 3px rgb(0 0 0 / 0.3);
+      inset 0 0 0 1px rgb(0 0 0 / 0.12),
+      0 1px 2px rgb(0 0 0 / 0.25);
   }
 
   .outlined {
@@ -149,54 +151,77 @@
     animation: breathe 1.4s ease-in-out infinite alternate;
   }
 
-  /* A few words next to a button that has only an icon. */
-  .tip::after {
-    content: attr(data-tip) / '';
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 50%;
-    z-index: 30;
-    translate: -50% 0;
-    padding: 5px 9px;
-    border-radius: 8px;
-    background: var(--ink);
-    color: var(--canvas);
-    font-size: 13px;
-    font-weight: 500;
-    white-space: nowrap;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.12s;
-  }
+  /* A few words next to a button that has only an icon. They are "fixed", so that a
+     box that scrolls does not cut them off. A phone has no mouse, so it has none. */
+  @media (width >= 64rem) {
+    .tip:is(:hover, :focus-visible) {
+      anchor-name: --tip;
+    }
 
-  .tip:focus-visible::after {
-    opacity: 1;
-  }
+    .tip:is(:hover, :focus-visible)::after {
+      content: attr(data-tip) / '';
+      position: fixed;
+      position-anchor: --tip;
+      top: calc(anchor(bottom) + 8px);
+      left: anchor(center);
+      z-index: 30;
+      translate: -50% 0;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: var(--canvas);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      pointer-events: none;
+      animation: appear 0.12s 0.35s both;
+    }
 
-  @media (hover: hover) {
-    .tip:hover::after {
-      opacity: 1;
-      transition-delay: 0.35s;
+    /* In the sidebar the words go to the right, over the board. */
+    :root:not([data-sidebar='small']) .tip-small::after {
+      display: none;
+    }
+
+    :root[data-sidebar='small'] .tip:is(:hover, :focus-visible)::after {
+      top: anchor(center);
+      left: calc(anchor(right) + 10px);
+      translate: 0 -50%;
     }
   }
 
-  /* In the sidebar the words go to the right, over the board. */
-  .tip-small::after {
-    display: none;
+  /* A thin scrollbar without arrows, inside the round corners. */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
   }
 
-  @media (width >= 64rem) {
-    :root[data-sidebar='small'] .tip::after {
-      display: block;
-      top: 50%;
-      left: calc(100% + 10px);
-      translate: 0 -50%;
+  ::-webkit-scrollbar-track {
+    margin: 14px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9px;
+    background: var(--scrollbar) content-box;
+  }
+
+  /* Firefox does not know the rules above. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar) transparent;
     }
   }
 
   /* Moves on the graphics card, so it goes on while the page is busy. */
   .working {
     animation: pass 1.2s ease-in-out infinite;
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
   }
 
   @keyframes pass {
