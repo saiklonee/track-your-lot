@@ -2,6 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { testApiPort } from './start-test-api.ts';
 
 test.beforeEach(async ({ context }) => {
+  // The tour starts by itself on a first visit. Only its own test wants that.
+  await context.addInitScript(() => localStorage.setItem('tour-seen', 'yes'));
   // The built site sends /api to the normal API. Send it to the test API instead.
   await context.route('**/api/**', async (route) => {
     const url = new URL(route.request().url());
@@ -49,6 +51,60 @@ test('a double click moves a lot only once', async ({ page }) => {
   await expect(
     column(page, 'stitching').getByRole('button', { name: 'Lot 104' }),
   ).toBeVisible();
+});
+
+async function drag(page: Page, lot: string, toColumn: string) {
+  const from = (await card(page, lot).boundingBox())!;
+  const to = (await column(page, toColumn).boundingBox())!;
+  await page.mouse.move(from.x + 40, from.y + 30);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, from.y + 60, { steps: 12 });
+  await page.mouse.up();
+}
+
+test('dragging a lot to the next column asks for the pieces, then moves it', async ({
+  page,
+}) => {
+  await page.goto('/factories/1');
+  await card(page, '098').waitFor();
+  await drag(page, '098', 'packing');
+
+  const pieces = page.getByLabel('Pieces leaving quality check');
+  await expect(pieces).toBeFocused();
+  // The click that follows a drop must not take the focus away.
+  await page.waitForTimeout(300);
+  await expect(pieces).toBeFocused();
+  await page.keyboard.type('350');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Moved to packing.')).toBeVisible();
+  await expect(
+    column(page, 'packing').getByRole('button', { name: 'Lot 098' }),
+  ).toContainText('10 short');
+});
+
+test('a lot can not be dropped on any other column', async ({ page }) => {
+  await page.goto('/factories/1');
+  await card(page, '096').waitFor();
+  await drag(page, '096', 'washing');
+  await expect(panel(page)).toBeHidden();
+  await expect(
+    column(page, 'packing').getByRole('button', { name: 'Lot 096' }),
+  ).toBeVisible();
+});
+
+test('the tour explains the board step by step', async ({ page }) => {
+  await page.goto('/factories/1');
+  await page.getByRole('button', { name: 'Tour' }).click();
+
+  const tour = page.getByRole('dialog');
+  await expect(tour).toContainText('1 of 7');
+  for (let step = 2; step <= 7; step++) {
+    await page.keyboard.press('Enter');
+    await expect(tour).toContainText(`${step} of 7`);
+    if (step === 4) await expect(page.locator('aside')).toBeVisible();
+  }
+  await page.getByRole('button', { name: 'Try it' }).click();
+  await expect(tour).toBeHidden();
 });
 
 test('says so when someone else moved the lot first', async ({
@@ -130,4 +186,25 @@ test.describe('on a phone', () => {
     );
     expect(width).toBe(360);
   });
+});
+
+test('the tour starts by itself on a first visit, and only then', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({ baseURL });
+  const page = await context.newPage();
+  await page.route('**/api/**', async (route) => {
+    const url = new URL(route.request().url());
+    url.port = String(testApiPort);
+    await route.continue({ url: url.href });
+  });
+  await page.goto('/factories/1');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await page.reload();
+  await expect(card(page, '106')).toBeVisible();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await context.close();
 });
