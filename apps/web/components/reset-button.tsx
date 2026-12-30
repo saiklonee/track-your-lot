@@ -21,7 +21,7 @@ export function ResetButton() {
             reset.mutate();
           }
         }}
-        className="quiet touch flex h-10 w-full items-center gap-[11px] rounded-[11px] px-[11px] text-muted"
+        className="quiet touch flex h-10 w-full items-center whitespace-nowrap gap-[11px] rounded-[11px] px-[11px] text-muted"
       >
         <Icon name="reset" />
         {reset.isPending ? 'Putting the lots back' : 'Reset demo data'}

@@ -59,7 +59,7 @@ export function ThemeSwitch() {
 
   return (
     <div className="flex items-center justify-between pr-1 pl-2.5">
-      <span className="text-muted">Theme</span>
+      <span className="text-muted max-lg:hidden">Theme</span>
       <div
         role="group"
         aria-label="Theme"
