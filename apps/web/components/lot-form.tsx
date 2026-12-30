@@ -6,11 +6,13 @@ import {
   type NewLotRequest,
 } from '@track-your-lot/shared';
 import { useState } from 'react';
+import { garmentKind, garmentNames } from '../lib/garments';
 import { cloth } from '../lib/looks';
 import { useChangeBoard } from '../lib/use-board';
 import { Choices } from './choices';
 import { fieldClass, FormButtons, Modal } from './modal';
 import { BuyerLogo, GarmentTile } from './tiles';
+import { toast } from './toast';
 
 /** One higher than the highest number, so that nobody has to look it up. */
 const nextNumber = (board: Board) =>
@@ -44,7 +46,12 @@ export function LotForm({
           const body = { ...form, pieces: Number(form.pieces) };
           change.mutate(
             { method: 'POST', path: '/lots', body },
-            { onSuccess: onClose },
+            {
+              onSuccess: () => {
+                onClose();
+                toast(`Added lot ${form.lotNumber}.`);
+              },
+            },
           );
         }}
       >
@@ -95,12 +102,40 @@ export function LotForm({
               className={`${fieldClass} placeholder:text-muted`}
             />
           </label>
+          <fieldset className="col-span-2">
+            <legend className="mb-2">Garment</legend>
+            <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+              {garmentNames.map((name) => (
+                <label
+                  key={name}
+                  className="relative flex cursor-pointer flex-col items-center gap-1 rounded-xl py-1.5 text-[13px] text-muted hover:text-ink has-checked:bg-col has-checked:text-ink has-checked:outline-2 has-checked:outline-accent has-focus-visible:outline-2 has-focus-visible:outline-ink"
+                >
+                  <input
+                    type="radio"
+                    name="garment"
+                    checked={
+                      form.garment !== '' &&
+                      garmentKind(form.garment) === garmentKind(name)
+                    }
+                    onChange={() => set({ garment: name })}
+                    className="sr-only"
+                  />
+                  <GarmentTile
+                    garment={name}
+                    fabric={form.fabric}
+                    className="size-11 rounded-[11px]"
+                  />
+                  {name}
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <label className="col-span-2">
-            Garment
+            Garment name
             <input
               required
               maxLength={40}
-              placeholder="For example: denim shirt, polo, kids frock"
+              placeholder="Choose one above, or write: denim shirt"
               value={form.garment}
               onChange={(event) => set({ garment: event.target.value })}
               className={`${fieldClass} placeholder:text-muted`}

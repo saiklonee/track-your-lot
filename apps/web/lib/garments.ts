@@ -63,6 +63,21 @@ export const garments = {
   },
 } satisfies Record<string, Garment>;
 
+/** What someone can choose for a new lot. Each name leads to its own drawing. */
+export const garmentNames = [
+  'T-shirt',
+  'Polo',
+  'Shirt',
+  'Hoodie',
+  'Pullover',
+  'Cardigan',
+  'Jacket',
+  'Dress',
+  'Skirt',
+  'Trousers',
+  'Kurta',
+];
+
 // The first word that fits wins, so "T-shirt" comes before "shirt".
 const words: [RegExp, keyof typeof garments][] = [
   [/hoodie/, 'hoodie'],

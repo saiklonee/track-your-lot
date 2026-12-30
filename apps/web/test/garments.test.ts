@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import seed from '../../api/db/seed.json' with { type: 'json' };
-import { garmentKind } from '../lib/garments';
+import { garmentKind, garmentNames, garments } from '../lib/garments';
 import { buyerBrands, cloth } from '../lib/looks';
 
 test.each([
@@ -13,6 +13,12 @@ test.each([
   ['Something new', 'tee'],
 ])('%s is drawn as %s', (name, kind) => {
   expect(garmentKind(name)).toBe(kind);
+});
+
+test('every garment can be chosen for a new lot', () => {
+  expect(garmentNames.map(garmentKind).sort()).toEqual(
+    Object.keys(garments).sort(),
+  );
 });
 
 test('every buyer in the sample has a logo, and every fabric a pattern', () => {
