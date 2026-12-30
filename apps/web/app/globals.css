@@ -1,1 +1,164 @@
 @import 'tailwindcss';
+
+/* The colours of docs/DESIGN.md: light first, then dark. Dark is the default. */
+:root {
+  color-scheme: dark;
+  --canvas: light-dark(#e9ebea, #0f1111);
+  --panel: light-dark(#fafbfa, #171919);
+  --float: light-dark(#ffffff, #1d2020);
+  --well: light-dark(#ffffff, #111313);
+  --col: light-dark(rgb(16 28 25 / 0.045), rgb(255 255 255 / 0.045));
+  --line: light-dark(rgb(16 28 25 / 0.11), rgb(255 255 255 / 0.085));
+  --ink: light-dark(#151a19, #f1f4f3);
+  --muted: light-dark(#56615e, #a0aaa7);
+  --accent: light-dark(#0b6d5f, #6fdcc8);
+  --short: light-dark(#8f4700, #f7ab4a);
+  --short-bg: light-dark(#ffeccf, rgb(247 171 74 / 0.13));
+  --field-line: light-dark(#7d8986, #64706d);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+@theme inline {
+  --font-sans: var(--font-mona-sans), system-ui, sans-serif;
+  --color-canvas: var(--canvas);
+  --color-panel: var(--panel);
+  --color-float: var(--float);
+  --color-well: var(--well);
+  --color-col: var(--col);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-short: var(--short);
+  --color-short-bg: var(--short-bg);
+}
+
+@layer base {
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button {
+    cursor: pointer;
+    text-align: left;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Titles and large numbers: a little wide, as in the design. */
+  .big {
+    font-stretch: 112%;
+    font-weight: 640;
+    letter-spacing: -0.02em;
+  }
+
+  .raised {
+    background: linear-gradient(
+      light-dark(#ffffff, #303535),
+      light-dark(#f3f5f4, #262a2a)
+    );
+    box-shadow:
+      0 0 0 1px light-dark(rgb(16 28 25 / 0.12), rgb(0 0 0 / 0.6)),
+      inset 0 1px 0 light-dark(#ffffff, rgb(255 255 255 / 0.12)),
+      0 1px 2px light-dark(rgb(16 28 25 / 0.12), rgb(0 0 0 / 0.5));
+  }
+
+  .quiet:hover {
+    background: var(--col);
+  }
+
+  /* The main button. One per screen. */
+  .go {
+    background: linear-gradient(#158573, #0c6557);
+    color: #ffffff;
+    text-align: center;
+    box-shadow:
+      0 0 0 1px #08493f,
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      0 1px 3px rgb(4 40 34 / 0.45);
+  }
+
+  .go:hover {
+    background: linear-gradient(#148070, #0a584c);
+  }
+
+  .go:disabled {
+    cursor: default;
+    filter: saturate(0.4) brightness(0.8);
+  }
+
+  .cloth {
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.22),
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      0 1px 3px rgb(0 0 0 / 0.3);
+  }
+
+  .outlined {
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .floating {
+    background: var(--float);
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 24px 60px -12px light-dark(rgb(16 28 25 / 0.3), rgb(0 0 0 / 0.8));
+  }
+
+  .field {
+    background: var(--well);
+    box-shadow: inset 0 0 0 1px var(--field-line);
+  }
+
+  .lift {
+    transition: translate 0.16s ease-out;
+  }
+
+  .lift:hover {
+    translate: 0 -2px;
+  }
+
+  .drawer {
+    animation: slide 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  @keyframes slide {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .drawer {
+      animation: none;
+    }
+
+    .lift,
+    .lift:hover {
+      transition: none;
+      translate: none;
+    }
+  }
+
+  /* Fingers need more room than a mouse. */
+  @media (pointer: coarse) {
+    .touch {
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+}
