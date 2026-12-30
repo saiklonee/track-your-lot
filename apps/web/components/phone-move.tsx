@@ -9,6 +9,7 @@ import { describeMove } from '../lib/describe-move';
 import { useMoveLot } from '../lib/use-move-lot';
 import { GarmentAndBuyer, History, StageTrack } from './lot-details';
 import { Loading, Problem } from './messages';
+import { PhoneSkeleton } from './skeletons';
 import { ClothTile } from './tiles';
 
 const steps = [-10, -1, 1, 10];
@@ -27,7 +28,11 @@ export function PhoneMove({
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-[430px] flex-col px-5 pt-7 pb-6 text-base">
-      {lot.isPending && <Loading what="the lot" />}
+      {lot.isPending && (
+        <Loading what="the lot">
+          <PhoneSkeleton />
+        </Loading>
+      )}
       {lot.isError && !lot.data && (
         <Problem error={lot.error} onRetry={() => lot.refetch()} />
       )}

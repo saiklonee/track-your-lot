@@ -135,6 +135,26 @@
     animation: slide 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
   }
 
+  .skeleton {
+    background: var(--line);
+    animation: breathe 1.4s ease-in-out infinite alternate;
+  }
+
+  /* The tour makes everything dark except this box. */
+  .spotlight {
+    position: fixed;
+    top: 0;
+    left: 0;
+    border-radius: 16px;
+    box-shadow: 0 0 0 200vmax rgb(0 0 0 / 0.62);
+  }
+
+  @keyframes breathe {
+    to {
+      opacity: 0.45;
+    }
+  }
+
   @keyframes slide {
     from {
       opacity: 0;
@@ -143,7 +163,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .drawer {
+    .drawer,
+    .skeleton {
       animation: none;
     }
 

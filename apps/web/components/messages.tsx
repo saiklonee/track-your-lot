@@ -1,8 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
-export function Loading({ what }: { what: string }) {
+/** Shows grey shapes at once, and says what is happening when it takes long. */
+export function Loading({
+  what,
+  children,
+}: {
+  what: string;
+  children: ReactNode;
+}) {
   const [slow, setSlow] = useState(false);
 
   // The free database sleeps when nobody uses it. Say so instead of just waiting.
@@ -12,11 +19,14 @@ export function Loading({ what }: { what: string }) {
   }, []);
 
   return (
-    <p role="status" className="m-auto p-6 text-center text-muted">
-      {slow
-        ? 'The demo was asleep and is waking up. This takes a few seconds.'
-        : `Loading ${what}`}
-    </p>
+    <>
+      <p role="status" className={slow ? 'pb-4 text-muted' : 'sr-only'}>
+        {slow
+          ? 'The demo was asleep and is waking up. This takes a few seconds.'
+          : `Loading ${what}`}
+      </p>
+      {children}
+    </>
   );
 }
 
