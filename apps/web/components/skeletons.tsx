@@ -47,10 +47,10 @@ export function FactorySkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="raised flex items-center gap-[11px] rounded-[13px] px-[11px] py-[9px]"
+      className="raised flex items-center gap-[11px] rounded-[13px] px-[11px] py-[9px] small:justify-center small:p-1.5"
     >
       <Bone className="size-[34px] rounded-[9px]" />
-      <div className="grid h-[38px] content-center gap-2">
+      <div className="grid h-[38px] content-center gap-2 small:hidden">
         <Bone className="h-3.5 w-32 rounded" />
         <Bone className="h-3 w-16 rounded" />
       </div>
@@ -64,10 +64,10 @@ export function BuyersSkeleton() {
       {['w-20', 'w-24', 'w-16', 'w-28', 'w-20'].map((width, row) => (
         <div
           key={row}
-          className="flex h-10 shrink-0 items-center gap-[11px] px-[11px]"
+          className="flex h-10 shrink-0 items-center gap-[11px] px-[11px] small:justify-center"
         >
-          <Bone className="h-4 w-5 rounded" />
-          <Bone className={`h-3.5 rounded ${width}`} />
+          <Bone className="size-6 shrink-0 rounded-[7px]" />
+          <Bone className={`h-3.5 rounded small:hidden ${width}`} />
         </div>
       ))}
     </div>
@@ -83,7 +83,7 @@ export function HistorySkeleton() {
           key={row}
           className="flex justify-between border-b border-line py-3"
         >
-          <div className="grid h-[38px] content-center gap-2">
+          <div className="grid h-[38px] content-center gap-2 small:hidden">
             <Bone className="h-3.5 w-24 rounded" />
             <Bone className="h-3 w-28 rounded" />
           </div>

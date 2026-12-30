@@ -21,12 +21,18 @@ export function ResetButton() {
             reset.mutate();
           }
         }}
-        className="quiet touch flex h-10 w-full items-center whitespace-nowrap gap-[11px] rounded-[11px] px-[11px] text-muted"
+        data-tip="Reset demo data"
+        className="quiet touch tip tip-small relative flex h-10 w-full items-center whitespace-nowrap gap-[11px] rounded-[11px] px-[11px] text-muted small:justify-center small:px-0"
       >
         <Icon name="reset" />
-        {reset.isPending ? 'Putting the lots back' : 'Reset demo data'}
+        <span className="small:sr-only">
+          {reset.isPending ? 'Putting the lots back' : 'Reset demo data'}
+        </span>
       </button>
-      <p role="status" className="px-[11px] text-[13px] text-muted">
+      <p
+        role="status"
+        className="px-[11px] text-[13px] text-muted small:sr-only"
+      >
         {reset.error?.message ??
           (reset.isSuccess && 'The sample lots are back.')}
       </p>

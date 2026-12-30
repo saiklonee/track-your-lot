@@ -1,31 +1,7 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { theme as pageTheme } from '../lib/page-setting';
 import { GlideGroup } from './glide-group';
-
-type Theme = 'light' | 'dark';
-
-// The theme lives on the <html> element, so the page has the right colours
-// before React starts. This tells React when it changes.
-const listeners = new Set<() => void>();
-const subscribe = (listener: () => void) => {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-};
-const readTheme = (): Theme =>
-  document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
-
-function setTheme(theme: Theme) {
-  document.documentElement.dataset.theme = theme;
-  try {
-    localStorage.setItem('theme', theme);
-  } catch {
-    // Private windows can refuse this. The theme then lasts until a reload.
-  }
-  listeners.forEach((listener) => listener());
-}
 
 const choices = [
   {
@@ -56,24 +32,25 @@ const choices = [
 ] as const;
 
 export function ThemeSwitch() {
-  const current = useSyncExternalStore(subscribe, readTheme, () => 'dark');
+  const current = pageTheme.use();
 
   return (
-    <div className="flex items-center justify-between pr-1 pl-2.5">
-      <span className="text-muted max-lg:hidden">Theme</span>
+    <div className="flex items-center justify-between pr-1 pl-2.5 small:justify-center small:px-0">
+      <span className="text-muted max-lg:hidden small:hidden">Theme</span>
       <GlideGroup
         label="Theme"
         pillClassName="rounded-[9px]"
-        className="outlined flex gap-0.5 rounded-xl bg-col p-[3px]"
+        className="outlined flex gap-0.5 rounded-xl small:flex-col bg-col p-[3px]"
       >
         {choices.map(({ theme, label, icon }) => (
           <button
             key={theme}
             type="button"
             aria-label={label}
+            data-tip={label}
             aria-pressed={current === theme}
-            onClick={() => setTheme(theme)}
-            className={`touch relative grid h-8 w-[38px] place-items-center rounded-[9px] ${current === theme ? '' : 'quiet'}`}
+            onClick={() => pageTheme.set(theme)}
+            className={`touch tip relative grid h-8 w-[38px] place-items-center rounded-[9px] ${current === theme ? '' : 'quiet'}`}
           >
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
               {icon}

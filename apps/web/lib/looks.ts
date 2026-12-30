@@ -1,4 +1,4 @@
-import type { IconName } from '../components/icon';
+import type { IconName } from './icon-shapes';
 
 /** The cloth patterns, drawn with CSS. The names come from the database. */
 export const cloth: Record<string, string> = {
@@ -14,18 +14,15 @@ export const cloth: Record<string, string> = {
   pin: 'repeating-linear-gradient(90deg, #6d97c2 0 1.5px, #edf3f9 1.5px 6px)',
 };
 
-/** The folder colour in the sidebar, and the logo in the lot panel. */
-export const buyerLooks: Record<
-  string,
-  { folder: string; logo: string; icon: IconName }
-> = {
-  'Harbor Basics': { folder: '#d99a3a', logo: '#c27a1e', icon: 'anchor' },
-  'Nila Kids': { folder: '#d8648c', logo: '#c04c78', icon: 'moonStar' },
-  'Oak and Thread': { folder: '#4f86d9', logo: '#2f6fc4', icon: 'tree' },
-  'Sutra Home': { folder: '#8f7be0', logo: '#7560cf', icon: 'house' },
-  'Northwind Wool': { folder: '#4fa3a0', logo: '#2f8481', icon: 'wind' },
-  'Pebble Junior': { folder: '#c8a23c', logo: '#94751a', icon: 'toyBrick' },
-  'Tarn Outdoor': { folder: '#6f93d6', logo: '#4a6db0', icon: 'mountain' },
+/** The logo of every buyer: an icon on its own colour. */
+export const buyerLooks: Record<string, { logo: string; icon: IconName }> = {
+  'Harbor Basics': { logo: '#c27a1e', icon: 'anchor' },
+  'Nila Kids': { logo: '#c04c78', icon: 'moonStar' },
+  'Oak and Thread': { logo: '#2f6fc4', icon: 'tree' },
+  'Sutra Home': { logo: '#7560cf', icon: 'house' },
+  'Northwind Wool': { logo: '#2f8481', icon: 'wind' },
+  'Pebble Junior': { logo: '#94751a', icon: 'toyBrick' },
+  'Tarn Outdoor': { logo: '#4a6db0', icon: 'mountain' },
 };
 
 const factoryTiles = [

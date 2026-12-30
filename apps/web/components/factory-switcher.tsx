@@ -48,10 +48,11 @@ export function FactorySwitcher({
         aria-expanded={open}
         aria-label={`Switch factory, now ${current.name}`}
         onClick={() => setOpen(!open)}
-        className="raised flex w-full items-center gap-[11px] rounded-[13px] px-[11px] py-[9px]"
+        data-tip={current.name}
+        className="raised tip tip-small relative flex w-full items-center gap-[11px] rounded-[13px] px-[11px] py-[9px] small:justify-center small:p-1.5"
       >
         <FactoryTile factory={current} />
-        <span className="min-w-0 flex-1">
+        <span className="min-w-0 flex-1 whitespace-nowrap small:sr-only">
           <span className="block font-semibold">{current.name}</span>
           <span className="block text-[13px] text-muted">{current.city}</span>
         </span>
@@ -65,6 +66,7 @@ export function FactorySwitcher({
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
+          className="small:hidden"
         >
           <path d="M4 6l3-3 3 3M4 10l3 3 3-3" />
         </svg>
@@ -76,7 +78,7 @@ export function FactorySwitcher({
           aria-label="Factories"
           // Keeps the focus here when someone presses between two links.
           tabIndex={-1}
-          className="floating absolute inset-x-0 top-[calc(100%+8px)] z-10 rounded-[15px] p-1.5"
+          className="floating absolute inset-x-0 top-[calc(100%+8px)] z-10 rounded-[15px] p-1.5 small:right-auto small:w-60"
         >
           {factories.map((factory) => (
             <Link
