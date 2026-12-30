@@ -4,6 +4,8 @@ import gsap from 'gsap';
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { seconds } from '../lib/motion';
 
+export const glideSeconds = 0.35;
+
 /**
  * A group of buttons where the raised background glides to the chosen one.
  * It looks for the button with aria-pressed="true".
@@ -50,7 +52,7 @@ export function GlideGroup({
       '[aria-pressed="true"]',
     );
     if (before && chosen === before) return;
-    lastChosen.current = place(before ? seconds(0.35) : 0);
+    lastChosen.current = place(before ? seconds(glideSeconds) : 0);
   });
 
   // The buttons change size when the font arrives or the window changes.

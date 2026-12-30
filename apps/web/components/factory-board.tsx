@@ -2,21 +2,55 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { countTotals } from '@track-your-lot/shared';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { getBoard, getFactories } from '../lib/api';
 import { countPieces } from '../lib/describe-move';
+import { seconds } from '../lib/motion';
 import { filterLots, tabs, type Tab } from '../lib/filter-lots';
 import { FloorColumns } from './floor-columns';
-import { GlideGroup } from './glide-group';
+import { GlideGroup, glideSeconds } from './glide-group';
+import { Icon } from './icon';
+import { Loading3D } from './loading-3d';
 import { LotPanel } from './lot-panel';
 import { Loading, Problem } from './messages';
 import { Sidebar } from './sidebar';
 import { BoardSkeleton } from './skeletons';
 import { hasSeenTour, rememberTour, Tour } from './tour';
 
+// Three.js is large, so the browser gets it only when someone opens the 3D view.
+const Factory3D = dynamic(() => import('./factory-3d/factory-3d'), {
+  ssr: false,
+  loading: () => <Loading3D />,
+});
+const views = [
+  { name: 'Board', icon: 'columns' },
+  { name: '3D', icon: 'box' },
+] as const;
+
 const isPhone = () => window.matchMedia('(max-width: 639px)').matches;
 const neverChanges = () => () => {};
+
+/**
+ * True a moment after "open" becomes true. A browser does one job at a time, and
+ * starting 3D is a big job. Started at once, it stops the button halfway.
+ */
+function useAfterGlide(open: boolean) {
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const timer = setTimeout(
+      () => setDone(true),
+      seconds(glideSeconds) * 1000 + 50,
+    );
+    return () => {
+      clearTimeout(timer);
+      setDone(false);
+    };
+  }, [open]);
+  return done;
+}
 
 export function FactoryBoard({ factoryId }: { factoryId: string }) {
   const factories = useQuery({
@@ -33,6 +67,8 @@ export function FactoryBoard({ factoryId }: { factoryId: string }) {
   const [search, setSearch] = useState('');
   // The open lot. After a drop, its number of pieces is ready to type over.
   const [chosen, setChosen] = useState<{ id: number; dropped: boolean }>();
+  const [view, setView] = useState<(typeof views)[number]['name']>('Board');
+  const canStart3D = useAfterGlide(view === '3D');
   const router = useRouter();
 
   // The tour starts by itself on the first visit, and with the Tour button.
@@ -65,6 +101,7 @@ export function FactoryBoard({ factoryId }: { factoryId: string }) {
     setTab('All lots');
     setSearch('');
     setChosen(undefined);
+    setView('Board');
     setTourOpen(true);
   };
 
@@ -120,24 +157,44 @@ export function FactoryBoard({ factoryId }: { factoryId: string }) {
               </p>
             )}
           </div>
-          <div data-tour="tabs">
+          <div className="flex flex-wrap gap-3">
             <GlideGroup
-              label="Which lots"
+              label="View"
               className="outlined flex gap-0.5 rounded-[14px] bg-col p-1"
               pillClassName="rounded-[10px]"
             >
-              {tabs.map((name) => (
+              {views.map(({ name, icon }) => (
                 <button
                   key={name}
                   type="button"
-                  aria-pressed={tab === name}
-                  onClick={() => setTab(name)}
-                  className={`touch relative h-9 rounded-[10px] px-4 font-medium transition-colors max-sm:px-3 ${tab === name ? 'text-accent' : 'quiet text-muted'}`}
+                  aria-pressed={view === name}
+                  onClick={() => setView(name)}
+                  className={`touch relative flex h-9 items-center justify-center gap-2 rounded-[10px] px-3.5 font-medium transition-colors max-sm:px-3 ${view === name ? 'text-accent' : 'quiet text-muted'}`}
                 >
+                  <Icon name={icon} />
                   {name}
                 </button>
               ))}
             </GlideGroup>
+            <div data-tour="tabs">
+              <GlideGroup
+                label="Which lots"
+                className="outlined flex gap-0.5 rounded-[14px] bg-col p-1"
+                pillClassName="rounded-[10px]"
+              >
+                {tabs.map((name) => (
+                  <button
+                    key={name}
+                    type="button"
+                    aria-pressed={tab === name}
+                    onClick={() => setTab(name)}
+                    className={`touch relative h-9 rounded-[10px] px-4 font-medium transition-colors max-sm:px-3 ${tab === name ? 'text-accent' : 'quiet text-muted'}`}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </GlideGroup>
+            </div>
           </div>
         </header>
 
@@ -149,7 +206,18 @@ export function FactoryBoard({ factoryId }: { factoryId: string }) {
         {board.isError && !board.data && (
           <Problem error={board.error} onRetry={() => board.refetch()} />
         )}
-        {board.data && (
+        {board.data && view === '3D' && !canStart3D && <Loading3D />}
+        {board.data && view === '3D' && canStart3D && (
+          <Factory3D
+            factoryName={board.data.factory.name}
+            lots={showing}
+            supervisors={board.data.supervisors}
+            chosenId={chosen?.id}
+            onChoose={choose}
+            onShowBoard={() => setView('Board')}
+          />
+        )}
+        {board.data && view === 'Board' && (
           <FloorColumns
             lots={showing}
             supervisors={board.data.supervisors}

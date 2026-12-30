@@ -64,7 +64,7 @@ const steps: Step[] = [
   },
   {
     title: 'How it is built',
-    text: 'Next.js and React, an Express API and a Postgres database. A move locks its lot, so two people can never move it at the same time. Try anything: "Reset demo data" puts the lots back.',
+    text: 'Next.js and React, an Express API and a Postgres database. A move locks its lot, so two people can never move it at the same time. Try anything, also the 3D view at the top: "Reset demo data" puts the lots back.',
   },
 ];
 
