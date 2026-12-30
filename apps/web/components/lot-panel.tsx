@@ -4,14 +4,15 @@ import { useQuery } from '@tanstack/react-query';
 import {
   nextStage,
   piecesShort,
-  stageName,
   type Lot,
+  type Stage,
 } from '@track-your-lot/shared';
 import { useEffect, useRef, useState } from 'react';
 import { ApiProblem, getLot } from '../lib/api';
 import { describeMove } from '../lib/describe-move';
 import { useMoveLot } from '../lib/use-move-lot';
-import { Icon } from './icon';
+import { Busy } from './busy';
+import { Face } from './face';
 import {
   GarmentAndBuyer,
   History,
@@ -20,18 +21,18 @@ import {
 } from './lot-details';
 import { Loading, Problem } from './messages';
 import { HistorySkeleton } from './skeletons';
-import { ClothTile } from './tiles';
+import { GarmentTile } from './tiles';
 
 export function LotPanel({
   factoryId,
   lot,
-  supervisor,
+  stages,
   dropped,
   onClose,
 }: {
   factoryId: string;
   lot: Lot;
-  supervisor?: string;
+  stages: Stage[];
   /** The lot was dropped on the next stage, so ask for the pieces at once. */
   dropped: boolean;
   onClose: () => void;
@@ -42,6 +43,7 @@ export function LotPanel({
     queryFn: () => getLot(factoryId, lotId),
   });
   const history = detail.data?.history ?? [];
+  const now = stages.find((stage) => stage.key === lot.currentStage);
 
   const panel = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -66,7 +68,11 @@ export function LotPanel({
       className="drawer floating inset-y-3 right-3 z-10 w-[372px] max-w-[calc(100%-24px)] overflow-y-auto rounded-2xl p-[22px] outline-none max-lg:fixed lg:absolute"
     >
       <div className="flex items-center gap-3.5">
-        <ClothTile fabric={lot.fabric} className="size-14 rounded-[14px]" />
+        <GarmentTile
+          garment={lot.garment}
+          fabric={lot.fabric}
+          className="size-[72px] rounded-[14px]"
+        />
         <div className="min-w-0 flex-1">
           <h2 className="big text-[22px] leading-[1.2]">Lot {lot.lotNumber}</h2>
           <GarmentAndBuyer lot={lot} />
@@ -98,11 +104,13 @@ export function LotPanel({
         </span>{' '}
         of {lot.startPieces.toLocaleString('en-IN')} pieces
       </p>
-      <StageTrack lot={lot} history={history} />
-      <p className="mt-2 flex items-center gap-1.5 text-[13px] text-muted">
-        <Icon name={lot.currentStage} size={14} />
-        Now in {stageName(lot.currentStage)}
-      </p>
+      <StageTrack lot={lot} stages={stages} history={history} />
+      {now && (
+        <p className="mt-3 flex items-center gap-2 text-[13px] text-muted">
+          <Face face={now.supervisor.face} size={26} />
+          Now in {now.name}, with {now.supervisor.name}
+        </p>
+      )}
       {detail.isPending && piecesShort(lot) > 0 && (
         // Keeps the place of the warning, so the form does not jump.
         <span
@@ -112,7 +120,7 @@ export function LotPanel({
       )}
       <MissingPieces history={history} />
 
-      <MoveForm factoryId={factoryId} lot={lot} />
+      <MoveForm factoryId={factoryId} lot={lot} stages={stages} />
 
       {detail.isPending && (
         <Loading what="the history">
@@ -122,20 +130,29 @@ export function LotPanel({
       {detail.isError && !detail.data && (
         <Problem error={detail.error} onRetry={() => detail.refetch()} />
       )}
-      {detail.data && (
-        <History lot={lot} history={history} supervisor={supervisor} />
-      )}
+      {detail.data && <History lot={lot} stages={stages} history={history} />}
     </aside>
   );
 }
 
-function MoveForm({ factoryId, lot }: { factoryId: string; lot: Lot }) {
+function MoveForm({
+  factoryId,
+  lot,
+  stages,
+}: {
+  factoryId: string;
+  lot: Lot;
+  stages: Stage[];
+}) {
+  const nameOf = (key: string) =>
+    stages.find((stage) => stage.key === key)?.name ?? '';
+  const now = nameOf(lot.currentStage);
   const move = useMoveLot(factoryId, String(lot.id));
   // Nothing typed yet means that all the pieces leave.
   const [typed, setTyped] = useState<string>();
   const value = typed ?? String(lot.currentPieces);
-  const plan = describeMove(lot, value);
-  const next = nextStage(lot.currentStage);
+  const plan = describeMove(lot, now, value);
+  const next = nextStage(stages, lot.currentStage);
 
   let hint = plan.message;
   let hintColor = plan.warn ? 'text-short' : 'text-muted';
@@ -144,7 +161,7 @@ function MoveForm({ factoryId, lot }: { factoryId: string; lot: Lot }) {
     hint = move.error.message;
     hintColor = 'font-semibold text-ink';
   } else if (move.isSuccess) {
-    hint = `Moved to ${stageName(move.data.currentStage)}.`;
+    hint = `Moved to ${nameOf(move.data.currentStage)}.`;
     hintColor = 'text-accent';
   }
 
@@ -168,7 +185,7 @@ function MoveForm({ factoryId, lot }: { factoryId: string; lot: Lot }) {
       {next && (
         <>
           <label htmlFor="pieces-out" className="mb-2 block font-[550]">
-            Pieces leaving {stageName(lot.currentStage)}
+            Pieces leaving {now}
           </label>
           <div className="flex gap-2">
             <input
@@ -193,7 +210,7 @@ function MoveForm({ factoryId, lot }: { factoryId: string; lot: Lot }) {
               onClick={(event) => event.detail > 1 && event.preventDefault()}
               className="go h-11 flex-1 rounded-xl font-semibold"
             >
-              {move.isPending ? 'Moving' : `Move to ${stageName(next)}`}
+              {move.isPending ? <Busy>Moving</Busy> : `Move to ${next.name}`}
             </button>
           </div>
         </>

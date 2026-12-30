@@ -1,6 +1,6 @@
-import { stageName, stages, type Lot, type Move } from '@track-your-lot/shared';
-import { buyerLooks } from '../lib/looks';
+import type { Lot, Move, Stage } from '@track-your-lot/shared';
 import { Icon } from './icon';
+import { BuyerLogo } from './tiles';
 
 const missingIn = (move: Move) => move.piecesIn - move.piecesOut;
 
@@ -12,20 +12,11 @@ const day = new Intl.DateTimeFormat('en-IN', {
 
 /** "Denim shirt for Oak and Thread", with the logo of the buyer. */
 export function GarmentAndBuyer({ lot }: { lot: Lot }) {
-  const look = buyerLooks[lot.buyer];
   return (
     <p className="text-muted">
       {lot.garment} for{' '}
       <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-        {look && (
-          <span
-            aria-hidden="true"
-            className="grid size-5 place-items-center rounded-md text-white"
-            style={{ background: look.logo }}
-          >
-            <Icon name={look.icon} size={13} />
-          </span>
-        )}
+        <BuyerLogo buyer={lot.buyer} className="size-5 rounded-md" />
         {lot.buyer}
       </span>
     </p>
@@ -33,17 +24,28 @@ export function GarmentAndBuyer({ lot }: { lot: Lot }) {
 }
 
 /** One part for every stage, orange where pieces went missing. */
-export function StageTrack({ lot, history }: { lot: Lot; history: Move[] }) {
-  const current = stages.indexOf(lot.currentStage);
+export function StageTrack({
+  lot,
+  stages,
+  history,
+}: {
+  lot: Lot;
+  stages: Stage[];
+  history: Move[];
+}) {
+  const current = stages.findIndex((stage) => stage.key === lot.currentStage);
   const color = (step: number) => {
     if (step > current) return 'bg-line';
-    const move = history.find((m) => m.fromStage === stages[step]);
+    const move = history.find((m) => m.fromStage === stages[step]!.key);
     return move && missingIn(move) > 0 ? 'bg-short' : 'bg-accent';
   };
   return (
-    <div aria-hidden="true" className="grid grid-cols-6 gap-1">
-      {stages.map((stage, step) => (
-        <span key={stage} className={`h-1.5 rounded-full ${color(step)}`} />
+    <div aria-hidden="true" className="flex gap-1">
+      {stages.map(({ key }, step) => (
+        <span
+          key={key}
+          className={`h-1.5 flex-1 rounded-full ${color(step)}`}
+        />
       ))}
     </div>
   );
@@ -56,10 +58,7 @@ export function MissingPieces({ history }: { history: Move[] }) {
   return (
     <p className="mt-4 rounded-[11px] bg-short-bg px-[13px] py-[11px] font-semibold text-short">
       {losses
-        .map(
-          (move) =>
-            `${missingIn(move)} went missing in ${stageName(move.fromStage)}`,
-        )
+        .map((move) => `${missingIn(move)} went missing in ${move.stageName}`)
         .join(', ')}
     </p>
   );
@@ -67,14 +66,14 @@ export function MissingPieces({ history }: { history: Move[] }) {
 
 export function History({
   lot,
+  stages,
   history,
-  supervisor,
 }: {
   lot: Lot;
+  stages: Stage[];
   history: Move[];
-  /** Who has the lot now, for a lot that has not moved yet. */
-  supervisor?: string;
 }) {
+  const now = stages.find((stage) => stage.key === lot.currentStage);
   return (
     <section>
       <h3 className="mt-[22px] mb-1 font-[550]">History</h3>
@@ -82,16 +81,18 @@ export function History({
         {history.toReversed().map((move) => (
           <HistoryRow
             key={move.id}
-            stage={move.fromStage}
+            icon={move.stageIcon}
+            stageName={move.stageName}
             who={`${move.movedBy}, ${day.format(new Date(move.createdAt))}`}
             flow={`${move.piecesIn} in, ${move.piecesOut} out`}
             missing={missingIn(move)}
           />
         ))}
-        {history.length === 0 && (
+        {history.length === 0 && now && (
           <HistoryRow
-            stage={lot.currentStage}
-            who={supervisor ? `${supervisor}, in progress` : 'In progress'}
+            icon={now.icon}
+            stageName={now.name}
+            who={`${now.supervisor.name}, in progress`}
             flow={`${lot.startPieces} planned`}
             missing={0}
           />
@@ -102,12 +103,14 @@ export function History({
 }
 
 function HistoryRow({
-  stage,
+  icon,
+  stageName,
   who,
   flow,
   missing,
 }: {
-  stage: Move['fromStage'];
+  icon: Stage['icon'];
+  stageName: string;
   who: string;
   flow: string;
   missing: number;
@@ -117,9 +120,9 @@ function HistoryRow({
       <span>
         <span className="flex items-center gap-2 font-[550]">
           <span className="text-accent">
-            <Icon name={stage} />
+            <Icon name={icon} />
           </span>
-          <span className="first-letter:uppercase">{stageName(stage)}</span>
+          <span className="first-letter:uppercase">{stageName}</span>
         </span>
         <span className="block text-[13px] text-muted">{who}</span>
       </span>
