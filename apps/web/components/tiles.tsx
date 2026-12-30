@@ -42,24 +42,26 @@ export function StageRing({ step }: { step: number }) {
   );
 }
 
+/** The left half of the logo. The right half is its mirror image. */
+const wing =
+  'M0 22A22 22 0 0 1 37.6 6.4L110.4 78.6A19 19 0 0 1 110.4 105.4L62 153.5A61.5 61.5 0 0 1 0 92ZM62 153.5H98A9.5 9.5 0 0 1 107.5 163V224A22 22 0 0 1 70.5 239.5L36.6 205.4A19 19 0 0 1 36.6 178.6Z';
+
 export function Logo() {
   return (
-    <div className="flex items-center gap-2.5 px-1.5">
-      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
-        <path
-          d="M8.5 2H21a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V8.5Z"
-          fill="var(--ink)"
-        />
-        <circle cx="9" cy="9" r="2" fill="var(--canvas)" />
-        <path
-          d="M6.5 18h13"
-          stroke="var(--canvas)"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeDasharray="3 3.4"
-        />
-      </svg>
-      <span className="big text-[17px]">TrackYourLot</span>
+    <div className="flex items-center gap-2.5 px-1.5 small:px-0">
+      <span className="grid size-8 shrink-0 place-items-center rounded-[9px] bg-[#0e61db]">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 246 246"
+          fill="#fff"
+          aria-hidden="true"
+        >
+          <path d={wing} />
+          <path d={wing} transform="matrix(-1 0 0 1 246 0)" />
+        </svg>
+      </span>
+      <span className="big text-[17px] small:sr-only">TrackYourLot</span>
     </div>
   );
 }

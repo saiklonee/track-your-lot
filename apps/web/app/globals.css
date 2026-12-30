@@ -11,7 +11,7 @@
   --line: light-dark(rgb(16 28 25 / 0.11), rgb(255 255 255 / 0.085));
   --ink: light-dark(#151a19, #f1f4f3);
   --muted: light-dark(#56615e, #a0aaa7);
-  --accent: light-dark(#0b6d5f, #6fdcc8);
+  --accent: light-dark(#0b55c4, #8bb8ff);
   --short: light-dark(#8f4700, #f7ab4a);
   --short-bg: light-dark(#ffeccf, rgb(247 171 74 / 0.13));
   --field-line: light-dark(#7d8986, #64706d);
@@ -19,6 +19,15 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
+}
+
+/* For the parts that change when the sidebar is small. Only a wide screen can do that. */
+@custom-variant small {
+  @media (width >= 64rem) {
+    :root[data-sidebar='small'] & {
+      @slot;
+    }
+  }
 }
 
 @theme inline {
@@ -82,17 +91,17 @@
 
   /* The main button. One per screen. */
   .go {
-    background: linear-gradient(#158573, #0c6557);
+    background: linear-gradient(#1f6fe5, #0e61db);
     color: #ffffff;
     text-align: center;
     box-shadow:
-      0 0 0 1px #08493f,
+      0 0 0 1px #0a47a3,
       inset 0 1px 0 rgb(255 255 255 / 0.28),
-      0 1px 3px rgb(4 40 34 / 0.45);
+      0 1px 3px rgb(6 24 47 / 0.45);
   }
 
   .go:hover {
-    background: linear-gradient(#148070, #0a584c);
+    background: linear-gradient(#0e61db, #0b4fb8);
   }
 
   .go:disabled {
@@ -140,6 +149,65 @@
     animation: breathe 1.4s ease-in-out infinite alternate;
   }
 
+  /* A few words next to a button that has only an icon. */
+  .tip::after {
+    content: attr(data-tip) / '';
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    z-index: 30;
+    translate: -50% 0;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--canvas);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+
+  .tip:focus-visible::after {
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    .tip:hover::after {
+      opacity: 1;
+      transition-delay: 0.35s;
+    }
+  }
+
+  /* In the sidebar the words go to the right, over the board. */
+  .tip-small::after {
+    display: none;
+  }
+
+  @media (width >= 64rem) {
+    :root[data-sidebar='small'] .tip::after {
+      display: block;
+      top: 50%;
+      left: calc(100% + 10px);
+      translate: 0 -50%;
+    }
+  }
+
+  /* Moves on the graphics card, so it goes on while the page is busy. */
+  .working {
+    animation: pass 1.2s ease-in-out infinite;
+  }
+
+  @keyframes pass {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(300%);
+    }
+  }
+
   /* The tour makes everything dark except this box. */
   .spotlight {
     position: fixed;
@@ -164,7 +232,8 @@
 
   @media (prefers-reduced-motion: reduce) {
     .drawer,
-    .skeleton {
+    .skeleton,
+    .working {
       animation: none;
     }
 
