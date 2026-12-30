@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Build output
+.next/
+out/
+dist/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# Test output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# Secrets: every .env file except the example
+.env
+.env.*
+*.env
+!.env.example
+
+# Logs and system files
+*.log
+.DS_Store
