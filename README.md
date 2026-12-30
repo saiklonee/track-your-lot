@@ -90,7 +90,3 @@ The tests cover two people moving one lot at the same time, a move that fails ha
 
 - The 3D models were made with sand3d ([Apache-2.0](apps/web/public/models/sand3d-license.txt)) and are drawn with [Three.js](https://threejs.org) and [React Three Fiber](https://r3f.docs.pmnd.rs) (both MIT).
 - The icons are from [Lucide](https://lucide.dev) ([ISC](apps/web/components/lucide-license.txt)). The font is Mona Sans.
-
-## How AI was used
-
-I planned the project and chose the design, the tools and the rules. Claude Code, an AI coding assistant, wrote the code and the tests from that plan. The plan and the design guide are in [`docs`](docs).
