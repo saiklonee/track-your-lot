@@ -5,6 +5,7 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig([
   globalIgnores([
+    'docs/reference/**',
     '**/.next/**',
     '**/next-env.d.ts',
     '**/playwright-report/**',

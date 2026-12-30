@@ -3,3 +3,5 @@ next-env.d.ts
 playwright-report/
 test-results/
 package-lock.json
+docs/
+CLAUDE.md
