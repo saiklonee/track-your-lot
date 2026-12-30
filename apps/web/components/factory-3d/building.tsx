@@ -1,4 +1,4 @@
-import { rooms } from '../../lib/floor-plan';
+import type { Room } from '../../lib/floor-plan';
 import { colors, plain } from './materials';
 import { Box, Post } from './model';
 
@@ -9,14 +9,22 @@ const range = (from: number, to: number, step: number) =>
   );
 
 /** The floors, the walls and the aisle, with the route painted on it. */
-export function Building() {
+export function Building({ rooms, half }: { rooms: Room[]; half: number }) {
   return (
     <>
-      <Box size={[39, 0.6, 24]} at={[0, -0.95, 0]} color="#222a28" />
-      <Box size={[38, 0.3, 4.2]} at={[0, -0.33, 0]} color="#4c5855" />
+      <Box
+        size={[half * 2 + 1.5, 0.6, 24]}
+        at={[0, -0.95, 0]}
+        color="#222a28"
+      />
+      <Box
+        size={[half * 2 + 0.5, 0.3, 4.2]}
+        at={[0, -0.33, 0]}
+        color="#4c5855"
+      />
 
       {rooms.map(({ stage, side, x, z }) => (
-        <group key={stage} position={[x, 0, z]}>
+        <group key={stage.key} position={[x, 0, z]}>
           <Box size={[11.6, 0.4, 8.6]} at={[0, -0.4, 0]} color={colors.floor} />
           {/* Only the back walls are high, so that you can look inside. */}
           <Box
@@ -33,20 +41,20 @@ export function Building() {
         </group>
       ))}
 
-      <Route />
-      <End z={-0.95} color="#8bb8ff" />
-      <End z={0.95} color="#f1f4f3" />
+      <Route half={half} />
+      <End x={1.65 - half} z={-0.95} color="#8bb8ff" />
+      <End x={1.65 - half} z={0.95} color="#f1f4f3" />
     </>
   );
 }
 
 /** A line of stitches with arrows: right along the back, left along the front. */
-function Route() {
+function Route({ half }: { half: number }) {
   return (
     <>
       {[-0.8, 0.8].map((lane) => (
         <group key={lane}>
-          {range(-15.6, 12.6, 1.1).map((x) => (
+          {range(3.15 - half, half - 6.15, 1.1).map((x) => (
             <Box
               key={x}
               size={[0.62, 0.05, 0.13]}
@@ -55,7 +63,7 @@ function Route() {
               shadow={false}
             />
           ))}
-          {[-14, -6.2, 0.4, 7].map((x) => (
+          {range(4.75 - half, half - 8, 6.9).map((x) => (
             <mesh
               key={x}
               position={[x, 0.02, lane]}
@@ -71,7 +79,7 @@ function Route() {
         <Box
           key={z}
           size={[0.13, 0.05, 0.4]}
-          at={[13, -0.03, z]}
+          at={[half - 5.75, -0.03, z]}
           color={colors.route}
           shadow={false}
         />
@@ -81,12 +89,12 @@ function Route() {
 }
 
 /** The pad and pole where the route starts or ends. */
-function End({ z, color }: { z: number; color: string }) {
+function End({ x, z, color }: { x: number; z: number; color: string }) {
   return (
     <>
-      <Post radius={0.82} height={0.1} at={[-17.1, -0.03, z]} color={color} />
-      <Post radius={0.55} height={0.05} at={[-17.1, 0.06, z]} color="#2a3331" />
-      <Post radius={0.05} height={1.5} at={[-17.1, 0, z]} color={color} />
+      <Post radius={0.82} height={0.1} at={[x, -0.03, z]} color={color} />
+      <Post radius={0.55} height={0.05} at={[x, 0.06, z]} color="#2a3331" />
+      <Post radius={0.05} height={1.5} at={[x, 0, z]} color={color} />
     </>
   );
 }

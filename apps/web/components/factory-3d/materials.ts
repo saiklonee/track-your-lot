@@ -7,14 +7,13 @@ import {
   type BufferGeometry,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { iconShapes, type IconName } from '../../lib/icon-shapes';
+import { buyerBrands, drawBrand, factoryBrand } from '../../lib/looks';
 
 export const colors = {
   floor: '#b4c0ba',
   wall: '#dfe6e1',
   metal: '#eef2ef',
   dark: '#3c4744',
-  brand: '#0e61db',
   route: '#f7ab4a',
 };
 
@@ -149,22 +148,35 @@ export const cloth = remember((name: string) => {
   return new MeshStandardMaterial({ map: texture, roughness: 0.95 });
 });
 
-/** The logo of a buyer: an icon on a card with round corners. */
-export const logoCard = remember((icon: IconName, color: string) => {
+/** Paints a logo. An SVG arrives a moment later, so the texture is sent again. */
+function paintBrand(
+  g: CanvasRenderingContext2D,
+  texture: CanvasTexture,
+  shape: string,
+  x: number,
+  y: number,
+  size: number,
+) {
+  const image = new Image();
+  image.onload = () => {
+    g.drawImage(image, x, y, size, size);
+    texture.needsUpdate = true;
+  };
+  image.src = `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24">${shape}</svg>`,
+  )}`;
+}
+
+/** The logo of a buyer on a card with round corners. */
+export const logoCard = remember((buyer: string) => {
+  const brand = buyerBrands[buyer]!;
   const { g, texture } = paint(256, 256);
-  g.fillStyle = color;
+  g.fillStyle = brand.background;
   g.beginPath();
   g.roundRect(0, 0, 256, 256, 66);
   g.fill();
 
-  const image = new Image();
-  image.onload = () => {
-    g.drawImage(image, 48, 48, 160, 160);
-    texture.needsUpdate = true;
-  };
-  image.src = `data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${iconShapes[icon]}</svg>`,
-  )}`;
+  paintBrand(g, texture, drawBrand(brand), 38, 38, 180);
   return new MeshStandardMaterial({
     map: texture,
     transparent: true,
@@ -172,21 +184,20 @@ export const logoCard = remember((icon: IconName, color: string) => {
   });
 });
 
-/** The name of the factory, for the side of its truck. */
-export const truckSign = remember((factoryName: string) => {
+/** The logo and the name of the factory, for the side of its truck. */
+export const truckSign = remember((factoryId: number, factoryName: string) => {
+  const brand = factoryBrand(factoryId);
   const { g, texture } = paint(747, 256);
   const word = factoryName.split(' ')[0]!;
   const { fontFamily } = getComputedStyle(document.body);
-  g.fillStyle = colors.brand;
+  g.fillStyle = brand.background;
   g.beginPath();
   g.roundRect(30, 30, 196, 196, 51);
   g.fill();
   g.font = `700 104px ${fontFamily}`;
   g.textBaseline = 'middle';
   g.fillText(word, 254, 134, 477);
-  g.textAlign = 'center';
-  g.fillStyle = '#ffffff';
-  g.fillText(word[0]!, 128, 136);
+  paintBrand(g, texture, drawBrand(brand), 56, 56, 144);
   return new MeshStandardMaterial({
     map: texture,
     transparent: true,

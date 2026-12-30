@@ -1,13 +1,8 @@
 import { useFrame } from '@react-three/fiber';
-import {
-  piecesShort,
-  stageName,
-  type Board,
-  type Lot,
-} from '@track-your-lot/shared';
+import { piecesShort, type Lot } from '@track-your-lot/shared';
 import type { RefObject } from 'react';
 import { Vector3, type Group } from 'three';
-import { cartsPerRoom, rooms } from '../../lib/floor-plan';
+import { cartsPerRoom, type Room } from '../../lib/floor-plan';
 import { Icon } from '../icon';
 
 export type Carts = RefObject<Map<number, Group>>;
@@ -67,47 +62,50 @@ const yellow =
 
 export function Labels({
   lots,
-  supervisors,
+  rooms,
+  half,
   onChoose,
   onHover,
   onShowBoard,
   ref,
 }: {
   lots: Lot[];
-  supervisors: Board['supervisors'];
+  rooms: Room[];
+  half: number;
   onChoose: (lotId: number) => void;
   onHover: (lotId: number | undefined) => void;
   onShowBoard: () => void;
   ref: RefObject<HTMLDivElement | null>;
 }) {
+  const nameOf = (key: string) =>
+    rooms.find((room) => room.stage.key === key)?.stage.name;
   return (
     <div
       ref={ref}
       className="pointer-events-none absolute inset-0 overflow-hidden text-[13px] max-sm:text-xs"
     >
-      {supervisors.map(({ stage, name }) => {
-        const room = rooms.find((r) => r.stage === stage)!;
+      {rooms.map(({ stage, side, x, z }) => {
         return (
           <span
-            key={stage}
-            data-at={`${room.x + 5.2} 3.2 ${room.z - room.side * 3.1}`}
+            key={stage.key}
+            data-at={`${x + 5.2} 3.2 ${z - side * 3.1}`}
             className={`${label} ${yellow} max-sm:hidden`}
           >
             <Icon name="supervisor" size={14} />
-            {name}
+            {stage.supervisor.name}
           </span>
         );
       })}
 
       <span
-        data-at="-18.3 1.7 -3.1"
+        data-at={`${0.45 - half} 1.7 -3.1`}
         className={`${label} rounded-xl bg-[#8bb8ff] px-3 py-1.5 font-semibold text-[#06182f] max-sm:hidden`}
       >
         <Icon name="play" size={14} />
         Start
       </span>
       <span
-        data-at="-20.5 0.2 2.7"
+        data-at={`${-1.75 - half} 0.2 2.7`}
         className={`${label} rounded-xl bg-[#f1f4f3] px-3 py-1.5 font-semibold text-[#151a19] max-sm:hidden`}
       >
         <Icon name="flag" size={14} />
@@ -122,7 +120,7 @@ export function Labels({
             id={`lot-${lot.id}`}
             type="button"
             data-cart={lot.id}
-            aria-label={`Lot ${lot.lotNumber}, ${lot.garment}, in ${stageName(lot.currentStage)}${short > 0 ? `, ${short} short` : ''}`}
+            aria-label={`Lot ${lot.lotNumber}, ${lot.garment}, in ${nameOf(lot.currentStage)}${short > 0 ? `, ${short} short` : ''}`}
             onClick={() => onChoose(lot.id)}
             onFocus={() => onHover(lot.id)}
             onBlur={() => onHover(undefined)}
@@ -142,25 +140,27 @@ export function Labels({
       })}
 
       {rooms.map(({ stage, side, x, z }) => {
-        const count = lots.filter((lot) => lot.currentStage === stage).length;
+        const count = lots.filter(
+          (lot) => lot.currentStage === stage.key,
+        ).length;
         const hidden = count - cartsPerRoom;
         const at = side < 0 ? `${x} 3.3 ${z - 4.1}` : `${x} -0.4 ${z + 5.6}`;
         return (
           <div
-            key={stage}
+            key={stage.key}
             data-at={at}
             className={`${label} raised rounded-[11px] px-3 py-1.5 font-[550] max-sm:px-2 max-sm:py-1`}
           >
             <span className="text-accent">
-              <Icon name={stage} />
+              <Icon name={stage.icon} />
             </span>
-            <span className="first-letter:uppercase">{stageName(stage)}</span>
+            <span className="first-letter:uppercase">{stage.name}</span>
             <span className="font-normal text-muted">{count}</span>
             {hidden > 0 && (
               <button
                 type="button"
                 onClick={onShowBoard}
-                aria-label={`${hidden} more in ${stageName(stage)}, see the board`}
+                aria-label={`${hidden} more in ${stage.name}, see the board`}
                 className="pointer-events-auto text-accent underline underline-offset-2"
               >
                 +{hidden} more

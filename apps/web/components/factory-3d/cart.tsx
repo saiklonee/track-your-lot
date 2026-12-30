@@ -1,9 +1,14 @@
 import { useFrame } from '@react-three/fiber';
-import { nextStage, type Lot, type Stage } from '@track-your-lot/shared';
+import type { Lot } from '@track-your-lot/shared';
 import { useContext, useLayoutEffect, useRef, type Ref } from 'react';
 import type { Group } from 'three';
-import { cartSpot, routeToNextRoom, type Spot } from '../../lib/floor-plan';
-import { buyerLooks } from '../../lib/looks';
+import {
+  cartSpot,
+  routeToNextRoom,
+  type Room,
+  type Spot,
+} from '../../lib/floor-plan';
+import { buyerBrands } from '../../lib/looks';
 import { logoCard } from './materials';
 import { Merged } from './merged';
 import { Model, StillContext } from './model';
@@ -13,12 +18,14 @@ const speed = 6.5;
 /** One lot. It rolls to the next room when the lot has really moved. */
 export function Cart({
   lot,
+  rooms,
   place,
   onChoose,
   onHover,
   ref,
 }: {
   lot: Lot;
+  rooms: Room[];
   /** Which of the places in the room. */
   place: number;
   onChoose: () => void;
@@ -27,18 +34,20 @@ export function Cart({
 }) {
   const cart = useRef<Group>(null);
   const route = useRef<Spot[]>([]);
-  const lastStage = useRef<Stage>(undefined);
+  const lastStage = useRef<string>(undefined);
   const still = useContext(StillContext);
   const stage = lot.currentStage;
-  const look = buyerLooks[lot.buyer];
 
   useLayoutEffect(() => {
     const position = cart.current!.position;
     const before = lastStage.current;
-    const to = cartSpot(stage, place);
+    const now = rooms.findIndex((room) => room.stage.key === stage);
+    const to = cartSpot(rooms[now]!, place);
+    const previous = rooms[now - 1];
     lastStage.current = stage;
 
-    const rolls = before && (before === stage || nextStage(before) === stage);
+    const rolls =
+      before && (before === stage || previous?.stage.key === before);
     if (still || !rolls) {
       // The first time, and after a reset, the cart is simply there.
       position.set(to.x, 0, to.z);
@@ -48,9 +57,9 @@ export function Cart({
       // Another cart came or went. Or this one is still on its way.
       route.current = [...route.current.slice(0, -1), to];
     } else {
-      route.current = routeToNextRoom(position, before, to);
+      route.current = routeToNextRoom(position, previous!, to);
     }
-  }, [stage, place, still]);
+  }, [rooms, stage, place, still]);
 
   useFrame((_state, delta) => {
     const { position, rotation } = cart.current!;
@@ -105,11 +114,11 @@ export function Cart({
             />
           ))}
         </Merged>
-        {look && (
+        {buyerBrands[lot.buyer] && (
           <mesh
             position={[0.08, 1.575, 0]}
             rotation-x={-Math.PI / 2}
-            material={logoCard(look.icon, look.logo)}
+            material={logoCard(lot.buyer)}
           >
             <planeGeometry args={[0.72, 0.72]} />
           </mesh>

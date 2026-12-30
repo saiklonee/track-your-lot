@@ -10,9 +10,12 @@ const panelWidth = 370;
 
 /** The camera: turn it by dragging, zoom with the wheel or two fingers. */
 export function View({
+  half,
   resets,
   panelOpen,
 }: {
+  /** Half the width of the building. */
+  half: number;
   /** Goes up by one when someone asks for the first view again. */
   resets: number;
   panelOpen: boolean;
@@ -38,9 +41,9 @@ export function View({
 
   useEffect(() => {
     camera.clearViewOffset();
-    fitFactory(camera, width, height);
+    fitFactory(camera, width, height, half);
     controls.current?.target.copy(middle);
-  }, [camera, width, height, resets]);
+  }, [camera, width, height, half, resets]);
 
   // Make the picture smaller, so that the open panel does not cover the rooms.
   useEffect(() => {
@@ -67,7 +70,12 @@ export function View({
 }
 
 /** Moves the camera back until the whole factory is in the picture. */
-function fitFactory(camera: PerspectiveCamera, width: number, height: number) {
+function fitFactory(
+  camera: PerspectiveCamera,
+  width: number,
+  height: number,
+  half: number,
+) {
   // On a phone, look along the building, so that it fills the screen.
   const isTall = width / height < 0.9;
   const direction = isTall
@@ -77,7 +85,7 @@ function fitFactory(camera: PerspectiveCamera, width: number, height: number) {
   const edgeX = isTall ? 0.9 : 0.95;
   const edgeY = 1 - 90 / height;
 
-  const corners = [-19.5, 19.5].flatMap((x) => [
+  const corners = [-half - 0.75, half + 0.75].flatMap((x) => [
     new Vector3(x, 0, -12),
     new Vector3(x, 3.4, -12),
     new Vector3(x, 0, 13),
@@ -95,7 +103,7 @@ function fitFactory(camera: PerspectiveCamera, width: number, height: number) {
   }
 }
 
-export function Lights() {
+export function Lights({ half }: { half: number }) {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
 
@@ -127,7 +135,7 @@ export function Lights() {
       >
         <orthographicCamera
           attach="shadow-camera"
-          args={[-27, 27, 24, -24, 1, 80]}
+          args={[-half - 8.25, half + 8.25, 24, -24, 1, 80]}
         />
       </directionalLight>
     </>

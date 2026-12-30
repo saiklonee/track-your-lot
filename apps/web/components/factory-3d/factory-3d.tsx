@@ -2,10 +2,10 @@
 
 import { Canvas } from '@react-three/fiber';
 import { useQuery } from '@tanstack/react-query';
-import { stages, type Board, type Lot } from '@track-your-lot/shared';
-import { useRef, useState } from 'react';
+import type { Board, Lot, Stage } from '@track-your-lot/shared';
+import { useMemo, useRef, useState } from 'react';
 import type { Group } from 'three';
-import { cartsPerRoom } from '../../lib/floor-plan';
+import { cartsPerRoom, halfWidth, planRooms } from '../../lib/floor-plan';
 import { Icon } from '../icon';
 import { Loading3D } from '../loading-3d';
 import { Problem } from '../messages';
@@ -20,9 +20,9 @@ import { Rooms } from './rooms';
 import { Lights, View } from './view';
 
 interface Props {
-  factoryName: string;
+  factory: Board['factory'];
   lots: Lot[];
-  supervisors: Board['supervisors'];
+  stages: Stage[];
   chosenId: number | undefined;
   onChoose: (lotId: number) => void;
   onShowBoard: () => void;
@@ -72,7 +72,12 @@ export default function Factory3D(props: Props) {
     <div className="relative flex min-h-[60dvh] flex-1 flex-col">
       {models.data && (
         <ModelsContext value={models.data}>
-          <Scene {...props} onReady={() => setReady(true)} />
+          <Scene
+            // Other steps need another building, so it is made again.
+            key={props.stages.map(({ key, icon }) => key + icon).join()}
+            {...props}
+            onReady={() => setReady(true)}
+          />
         </ModelsContext>
       )}
       {!ready && (
@@ -85,9 +90,9 @@ export default function Factory3D(props: Props) {
 }
 
 function Scene({
-  factoryName,
+  factory,
   lots,
-  supervisors,
+  stages,
   chosenId,
   onChoose,
   onShowBoard,
@@ -101,9 +106,11 @@ function Scene({
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
 
-  const inRooms = stages.flatMap((stage) =>
+  const rooms = useMemo(() => planRooms(stages), [stages]);
+  const half = halfWidth(stages.length);
+  const inRooms = stages.flatMap(({ key }) =>
     lots
-      .filter((lot) => lot.currentStage === stage)
+      .filter((lot) => lot.currentStage === key)
       .slice(0, cartsPerRoom)
       .map((lot, place) => ({ lot, place })),
   );
@@ -122,13 +129,17 @@ function Scene({
           camera={{ fov: 26, near: 1, far: 400 }}
         >
           <StillContext value={still}>
-            <Lights />
-            <View resets={resets} panelOpen={chosenId !== undefined} />
+            <Lights half={half} />
+            <View
+              half={half}
+              resets={resets}
+              panelOpen={chosenId !== undefined}
+            />
             {/* The shapes and colours are shared, so they are never thrown away. */}
             <group dispose={null}>
               <Merged>
-                <Building />
-                <Rooms factoryName={factoryName} />
+                <Building rooms={rooms} half={half} />
+                <Rooms rooms={rooms} factory={factory} />
               </Merged>
               {inRooms.map(({ lot, place }) => (
                 <Cart
@@ -138,6 +149,7 @@ function Scene({
                     else carts.current.delete(lot.id);
                   }}
                   lot={lot}
+                  rooms={rooms}
                   place={place}
                   onChoose={() => onChoose(lot.id)}
                   onHover={(on) => setHoveredId(on ? lot.id : undefined)}
@@ -158,7 +170,8 @@ function Scene({
       <Labels
         ref={labels}
         lots={lots}
-        supervisors={supervisors}
+        rooms={rooms}
+        half={half}
         onChoose={onChoose}
         onHover={setHoveredId}
         onShowBoard={onShowBoard}

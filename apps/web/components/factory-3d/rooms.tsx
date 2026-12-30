@@ -1,24 +1,38 @@
-import type { Stage } from '@track-your-lot/shared';
+import type { Board, Stage } from '@track-your-lot/shared';
 import type { ReactNode } from 'react';
-import { rooms } from '../../lib/floor-plan';
+import type { Room } from '../../lib/floor-plan';
 import { cloth, colors, truckSign } from './materials';
 import { Animated, Box, Model, Post } from './model';
 
 const shirts = ['#e6c37a', '#8fc7bb', '#c98aa3', '#9fb5da'];
 
 /** What stands in every room. All places are measured from the middle of the room. */
-export function Rooms({ factoryName }: { factoryName: string }) {
-  const inside: Record<Stage, ReactNode> = {
-    cutting: <CuttingRoom />,
-    stitching: <StitchingRoom />,
-    washing: <WashingRoom />,
-    quality_check: <CheckingRoom />,
-    packing: <PackingRoom />,
-    dispatch: <DispatchRoom factoryName={factoryName} />,
+export function Rooms({
+  rooms,
+  factory,
+}: {
+  rooms: Room[];
+  factory: Board['factory'];
+}) {
+  // shortcut: there are models for six kinds of rooms, so other steps borrow one.
+  // Make new models when a step needs its own machines.
+  const inside: Record<Stage['icon'], () => ReactNode> = {
+    cutting: () => <CuttingRoom />,
+    stitching: () => <StitchingRoom />,
+    washing: () => <WashingRoom />,
+    quality_check: () => <CheckingRoom />,
+    packing: () => <PackingRoom />,
+    dispatch: () => <DispatchRoom factory={factory} />,
+    printing: () => <CuttingRoom />,
+    embroidery: () => <StitchingRoom />,
+    dyeing: () => <WashingRoom />,
+    pressing: () => <CheckingRoom />,
+    trimming: () => <CheckingRoom />,
+    tagging: () => <PackingRoom />,
   };
   return rooms.map(({ stage, side, x, z }, step) => (
-    <group key={stage} position={[x, 0, z]}>
-      {inside[stage]}
+    <group key={stage.key} position={[x, 0, z]}>
+      {inside[stage.icon]()}
       <Model
         name="supervisor"
         shirt="#ffd21f"
@@ -271,7 +285,7 @@ function PackingRoom() {
 }
 
 /** A truck with the name of the factory. */
-function DispatchRoom({ factoryName }: { factoryName: string }) {
+function DispatchRoom({ factory }: { factory: Board['factory'] }) {
   const waiting: [number, number, number][] = [
     [4.9, 0, 3.4],
     [4.9, 0.66, 3.4],
@@ -282,7 +296,7 @@ function DispatchRoom({ factoryName }: { factoryName: string }) {
       <Model name="truck" position={[-1.05, 0, 1.75]} scale={0.93} />
       <mesh
         position={[-0.5, 2, 2.795]}
-        material={truckSign(factoryName)}
+        material={truckSign(factory.id, factory.name)}
         receiveShadow
       >
         <planeGeometry args={[3.5, 1.2]} />
